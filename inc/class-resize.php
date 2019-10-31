@@ -23,7 +23,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Resize')):
             add_filter('wp_get_attachment_image_src', [$this, 'maybe_use_webp'], PHP_INT_MAX, 4);
             add_action('delete_attachment', [__CLASS__, 'maybe_delete_webp_images']);
             add_filter('woocommerce_image_sizes_to_resize','__return_empty_array');
-
+            add_filter( 'jetpack_photon_skip_image', '__return_true');
         }
 
         /**

@@ -7,7 +7,7 @@ Tested up to: 5.2
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.1.10
+Stable tag: 1.1.11
 
 Make WooCommerce products images the same size and uniform without cropping.
 
@@ -64,12 +64,6 @@ You can change settings to fit your needs under WooCommerce > Smart Image Resize
 
 To regenerate thumbnails, please install [Regenerate Thumbnails plugin](https://wordpress.org/plugins/regenerate-thumbnails/). Make sure to uncheck **Skip regenerating existing correctly sized thumbnails (faster)**
 
-= Does it work with Jetpack? =
-
-Yes, simply add this code snippet to your `functions.php`:
-```
-add_filter( 'jetpack_photon_skip_image', '__return_true');
-```
 
 = I get an error when I upload an image =
 
@@ -83,6 +77,10 @@ Make sure PHP extension `fileinfo` is enabled.
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.1.11 =
+
+* Added support for Jetpack. 
 
 = 1.1.10 =
 
