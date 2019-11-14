@@ -10,7 +10,7 @@
  * Plugin Name: Smart Image Resize for WooCommerce
  * Plugin URI: http://wordpress.org/plugins/smart-image-resize
  * Description: Make WooCommerce products images the same size and uniform without cropping.
- * Version: 1.1.11
+ * Version: 1.1.12
  * Author: Nabil Lemsieh
  * Author URI: http://nabillemsieh.com
  * License: GPLv3
@@ -24,7 +24,7 @@
 /* #block-p */
 
 
-define('WP_SIR_VERSION', '1.1.11');
+define('WP_SIR_VERSION', '1.1.12');
 define('WP_SIR_NAME', 'wp-smart-image-resize');
 define('WP_SIR_DIR', plugin_dir_path(__FILE__));
 define('WP_SIR_URL', plugin_dir_url(__FILE__));

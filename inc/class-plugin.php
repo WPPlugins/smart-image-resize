@@ -75,9 +75,10 @@ class Plugin
         require_once WP_SIR_DIR . 'inc/class-wp-sir.php';
         require_once WP_SIR_DIR . 'inc/class-resize.php';
         require_once WP_SIR_DIR . 'inc/class-settings.php';
-
+        if(extension_loaded('fileinfo')){
         $manager = new \Intervention\Image\ImageManager();
         (new Resize($manager))->init();
+        }
         (new Settings())->init();
 
     }
