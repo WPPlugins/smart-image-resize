@@ -15,7 +15,7 @@ class WP_SIR
     /**
      * ImageManager instance.
      *
-     * @var Intervention\Image\ImageManager
+     * @var \Intervention\Image\ImageManager
      */
     protected $manager;
 

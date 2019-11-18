@@ -1,9 +1,6 @@
 (function ($) {
 	'use strict';
 
-	var $watermarkHeightInput = $('#wpsirWatermarkHeight');
-	var $watermarkWidthInput = $('#wpsirWatermarkWidth');
-
 	$('#wpSirColorPicker').wpColorPicker();
 
 	$('.wpSirSlider').each(function () {
@@ -27,7 +24,6 @@
 	$('#wpSirResizeSizes').multipleSelect();
 
 	const toggleButtons = document.getElementsByClassName('wp-sir-as-toggle');
-
 	for (let i = 0; i < toggleButtons.length; i++) {
 		const span = document.createElement('span');
 

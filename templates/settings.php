@@ -12,17 +12,17 @@
  */
 ?>
 <div class="wrap">
-   <?php /* block-p */
+    <?php /* block-p */
 /* #block-p */ ?>
-   <?php /* block-f */ ?>
-    <h1><?php echo _e('Smart Image Resize for WooCommerce', WP_SIR_NAME); ?></h1>
-   <?php /* #block-f */ ?>
+    <?php /* block-f */ ?>
+    <h1><?php echo _e( 'Smart Image Resize for WooCommerce', WP_SIR_NAME ); ?></h1>
+    <?php /* #block-f */ ?>
     <form method="post" action="options.php">
         <?php
-        settings_fields(WP_SIR_NAME);
-        do_settings_sections(WP_SIR_NAME);
+        settings_fields( WP_SIR_NAME );
+        do_settings_sections( WP_SIR_NAME );
         submit_button();
         ?>
     </form>
-   
+
 </div>

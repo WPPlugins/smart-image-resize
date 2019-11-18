@@ -7,7 +7,7 @@ Tested up to: 5.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.1.12
+Stable tag: 1.2.0
 
 Make WooCommerce products images the same size and uniform without cropping.
 
@@ -19,7 +19,9 @@ Make WooCommerce products images the same size and uniform without cropping.
 - No more manual image editing and photo resizing.
 
 ### Lite Features
+
 - Resize up to 150 images
+- Remove unwanted whitespace around image.
 - Set a custom background color of the emerging (new empty) area.
 - Compress thumbnails to reduce file size.
 - Select which sizes to generate.
@@ -77,6 +79,10 @@ Make sure PHP extension `fileinfo` is enabled.
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.2.0 =
+* Added Whitespace Trimming feature.
+* Various improvements. 
 
 = 1.1.12 =
 
