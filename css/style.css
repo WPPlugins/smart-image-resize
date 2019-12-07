@@ -109,3 +109,25 @@ text-align: center;
     display:none;
   }
 
+.wp-sir-notice-info{
+    font-size:13px;
+    background-color:#ddd;
+    padding:2px 5px;
+    border-radius:3px;
+    display:inline-block;
+}
+
+.wp-sir-notice-info .dashicons{
+    color:#888;
+}
+.wp-sir-notice-danger{
+    font-size:13px;
+    background-color:#ddd;
+   padding:2px 5px; 
+   border-radius:3px;
+   display:inline-block;
+}
+
+.wp-sir-notice-danger .dashicons{
+    color:#ca4a1f;
+}
