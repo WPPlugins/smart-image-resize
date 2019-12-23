@@ -45,7 +45,7 @@ if ( ! class_exists('\WP_Smart_Image_Resize\Settings')) :
 
         function quota_exceeding_soon()
         {
-            if (_wp_sir_is_quota_exceeding_soon()) { ?>
+            if (wp_sir_is_quota_exceeding_soon()) { ?>
                 <div class="notice notice-warning is-dismissible">
                     <p><?php _e(
                             'Smart Image Resize: Your are reaching your limit for re-sizing images.',
@@ -63,7 +63,7 @@ if ( ! class_exists('\WP_Smart_Image_Resize\Settings')) :
 
         function quota_exceeded_notice()
         {
-            if (_wp_sir_is_quota_exceeded()) { ?>
+            if (wp_sir_is_quota_exceeded()) { ?>
                 <div class="notice notice-error is-dismissible">
                     <p><?php _e(
                             'Smart Image Resize: Your have reached your limit for re-sizing images.',
@@ -414,9 +414,9 @@ if ( ! class_exists('\WP_Smart_Image_Resize\Settings')) :
             <?php
             /* block-f */
             ?>
-            <p class="description" <?php echo _wp_sir_is_quota_exceeded()
+            <p class="description" <?php echo wp_sir_is_quota_exceeded()
                 ? 'style="color:red"'
-                : ''; ?>><?php echo _wp_sir_processed_quota(); ?> images of 150 processed. <a
+                : ''; ?>><?php echo wp_sir_processed_quota(); ?> images of 150 processed. <a
                         href="https://sirplugin.com/#pro">Upgrade to Pro</a> for unlimited images.
             </p>
             <?php

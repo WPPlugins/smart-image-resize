@@ -7,15 +7,16 @@ Tested up to: 5.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 
 Make WooCommerce products images the same size and uniform without cropping.
 
+
 == Description ==
 
-[Smart Image Resize](https://sirplugin.com/) makes all products images the same size and uniform without cropping. 
+[Smart Image Resize](https://sirplugin.com/) Make your WooCommerce store look professional with product images that are all uniform and the same size.
 
-- Zero configuration.
+- Zero-configuration.
 - No more manual image editing and photo resizing.
 
 ### Lite Features
@@ -37,7 +38,7 @@ Make WooCommerce products images the same size and uniform without cropping.
 - **🔒Insert watermark (coming soon):** Insert logo, name, SKU, and other info on all images, attracting new potential customers through search engines, and keep images safe from unauthorized use (especially if you sell digital products or if you want to keep the copyright safe for the images you publish online such as photos, pictures, comic strips, etc.)
 
 - **👨‍💻 Get priority support:**
-Get faster and real-time email support. 
+Get faster chat and email support. 
 
 [Check out Smart Image Resize PRO!](https://sirplugin.com?utm_source=wp&utm_medium=link&utm_campaign=lite_version)
 
@@ -79,6 +80,11 @@ Make sure PHP extension `fileinfo` is enabled.
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.2.2 =
+ * Prevent black background when converting transparent PNG to JPG.
+ * Fixed random issue that causes WebP images fail to load.
+ * Stability improvement.
 
 = 1.2.1 =
 * Added settings page link under Installed Plugins.

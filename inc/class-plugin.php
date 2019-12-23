@@ -89,6 +89,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
         public function load_dependencies()
         {
             require WP_SIR_DIR . 'inc/vendor/autoload.php';
+            require_once WP_SIR_DIR . 'inc/helpers.php';
             require_once WP_SIR_DIR . 'functions.php';
             require_once WP_SIR_DIR . 'inc/class-wp-sir.php';
             require_once WP_SIR_DIR . 'inc/class-resize.php';
