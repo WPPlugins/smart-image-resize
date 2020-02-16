@@ -1,31 +1,30 @@
-=== Smart Image Resize for WooCommerce ===
+=== Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
-Tags: WooCommerce product image resize, fix image crop, resize, image, picture resize, square image, square thumbnail, uniform image, same size, category image size, image crop, image resize without cropping, image resize, resize thumbnails, resize images in WooCommerce
+Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, resize images in WooCommerce, resize photo, aspect ratio image, square photo
 Requires at least: 4.0
 Tested up to: 5.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 
-Make WooCommerce products images the same size and uniform without cropping.
-
+Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
 == Description ==
 
-[Smart Image Resize](https://sirplugin.com/) Make your WooCommerce store look professional with product images that are all uniform and the same size.
+[Smart Image Resize](https://sirplugin.com/) Makes your store look professional with product images that are all uniform and the same size without cropping.
 
 - Zero-configuration.
 - No more manual image editing and photo resizing.
 
 ### Lite Features
 
-- Resize up to 150 images
+- Resize up to 150 images.
 - Remove unwanted whitespace around image.
-- Set a custom background color of the emerging (new empty) area.
-- Compress thumbnails to reduce file size.
-- Select which sizes to generate.
+- Set a custom background color of the emerging area.
+- Compress thumbnails for faster page load.
+- Select which sizes to regenerate.
 
 ### Pro Features
 
@@ -33,10 +32,9 @@ Make WooCommerce products images the same size and uniform without cropping.
 
 -  **✈️ Convert to JPG format:** Reduce image file size and boost page speed.
 
-- **🚀 Use WebP Images:** Reduce image file up to 90% while still providing transparency and the same quality.  
+- **🚀 Use WebP Images:** Speed up page load by reduce image file up to 90% while still providing transparency and the same quality.  
 
 - **🔒Insert watermark (coming soon):** Insert logo, name, SKU, and other info on all images, attracting new potential customers through search engines, and keep images safe from unauthorized use (especially if you sell digital products or if you want to keep the copyright safe for the images you publish online such as photos, pictures, comic strips, etc.)
-
 - **👨‍💻 Get priority support:**
 Get faster chat and email support. 
 
@@ -44,15 +42,17 @@ Get faster chat and email support.
 
 ### Usage
 
-Smart Image Resize plugin doesn't require any configuration. Just enable it under WooCommerce > Smart Image Resize, and you're ready to start uploading your images!
+After installation, new images will be automatically resized and adjusted on upload.
 
-You can change settings to fit your needs under WooCommerce > Smart Image Resize.
-
-> Note, to regenerate exising thumbnails, follow the quick steps below:
+If you have already uploaded product images to Media Library, regenerate thumbnails as below:
 1. Install <a href="https://wordpress.org/plugins/regenerate-thumbnails/" target="_blank">Regenerate Thumbnails plugin</a>.
 2. Navigate to Tools > Regenerate Thumbnails.
 3. Uncheck **Skip regenerating existing correctly sized thumbnails (faster)**
 4. Finally, click on **Regenerate Thumbnails for the N Featured Images Only** button.
+
+Optionally, you can change settings to fit your needs under WooCommerce > Smart Image Resize.
+
+To learn more, [check out the guide](https://sirplugin.com/guide.html?utm_source=wp&utm_medium=link&utm_campaign=lite_version).
 
 == Installation ==
 
@@ -65,8 +65,11 @@ You can change settings to fit your needs under WooCommerce > Smart Image Resize
 
 = How can I regenerate thumbnails I already added to the media library? =
 
-To regenerate thumbnails, please install [Regenerate Thumbnails plugin](https://wordpress.org/plugins/regenerate-thumbnails/). Make sure to uncheck **Skip regenerating existing correctly sized thumbnails (faster)**
-
+To regenerate thumbnails:
+1. Install <a href="https://wordpress.org/plugins/regenerate-thumbnails/" target="_blank">Regenerate Thumbnails plugin</a>.
+2. Navigate to Tools > Regenerate Thumbnails.
+3. Uncheck **Skip regenerating existing correctly sized thumbnails (faster)**
+4. Finally, click on **Regenerate Thumbnails for the N Featured Images Only** button.
 
 = I get an error when I upload an image =
 
@@ -80,6 +83,10 @@ Make sure PHP extension `fileinfo` is enabled.
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.2.3 =
+ * Set GD driver as default.
+ * Stability improvement.
 
 = 1.2.2 =
  * Prevent black background when converting transparent PNG to JPG.

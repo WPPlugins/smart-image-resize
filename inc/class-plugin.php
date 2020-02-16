@@ -96,12 +96,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
             require_once WP_SIR_DIR . 'inc/class-settings.php';
 
             if (extension_loaded('fileinfo')) {
-
-                $config = ['driver' => apply_filters('wp_sir_driver', 'imagick')];
-
-                if ($config['driver'] === 'imagick' && !wp_sir_is_imagick_installed()) {
-                    $config = [];
-                }
+                $config = ['driver' => apply_filters('wp_sir_driver', 'gd')];
                 $manager = new \Intervention\Image\ImageManager($config);
                 (new Resize($manager))->init();
             }

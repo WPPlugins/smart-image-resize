@@ -280,13 +280,7 @@ if ( ! class_exists('\WP_Smart_Image_Resize\Settings')) :
                        id="wp-sir-enable-trim" class="wp-sir-as-toggle" value="1"/>
             </label>
             <p class="description">
-                <?php _e('Remove unwanted whitespace around image.', 'wp-smart-image-resize');
-                if ( ! wp_sir_is_imagick_installed()) {
-                    echo '<p class="wp-sir-notice-info"><span class="dashicons dashicons-info"></span> ';
-                    _e('Enable Imagick PHP extension for faster processing (optional).', 'wp-smart-image-resize');
-                    echo '</p>';
-                }
-                ?>
+                <?php _e('Remove unwanted whitespace around image.', 'wp-smart-image-resize'); ?>
             </p>
             <?php
         }
