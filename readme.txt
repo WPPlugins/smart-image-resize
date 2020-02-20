@@ -1,13 +1,13 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
-Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, resize images in WooCommerce, resize photo, aspect ratio image, square photo
+Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, resize images in WooCommerce, aspect ratio image
 Requires at least: 4.0
 Tested up to: 5.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.2.3
+Stable tag: 1.3
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -32,11 +32,11 @@ Make WooCommerce product images the same size and uniform without cropping. No m
 
 -  **✈️ Convert to JPG format:** Reduce image file size and boost page speed.
 
-- **🚀 Use WebP Images:** Speed up page load by reduce image file up to 90% while still providing transparency and the same quality.  
+- **🚀 Use WebP Images:** Speed up page load by reduce image file up to 90% while still providing transparency and the same quality.
 
 - **🔒Insert watermark (coming soon):** Insert logo, name, SKU, and other info on all images, attracting new potential customers through search engines, and keep images safe from unauthorized use (especially if you sell digital products or if you want to keep the copyright safe for the images you publish online such as photos, pictures, comic strips, etc.)
 - **👨‍💻 Get priority support:**
-Get faster chat and email support. 
+Get faster chat and email support.
 
 [Check out Smart Image Resize PRO!](https://sirplugin.com?utm_source=wp&utm_medium=link&utm_campaign=lite_version)
 
@@ -44,11 +44,9 @@ Get faster chat and email support.
 
 After installation, new images will be automatically resized and adjusted on upload.
 
-If you have already uploaded product images to Media Library, regenerate thumbnails as below:
-1. Install <a href="https://wordpress.org/plugins/regenerate-thumbnails/" target="_blank">Regenerate Thumbnails plugin</a>.
-2. Navigate to Tools > Regenerate Thumbnails.
-3. Uncheck **Skip regenerating existing correctly sized thumbnails (faster)**
-4. Finally, click on **Regenerate Thumbnails for the N Featured Images Only** button.
+If you have already uploaded product images to Media Library, you will have to regenerate thumbnails:
+1. Navigate to WooCommerce > Smart Image Resize > Regenerate Thumbnails tab.
+2. Click on "Regenerate Now" button.
 
 Optionally, you can change settings to fit your needs under WooCommerce > Smart Image Resize.
 
@@ -58,10 +56,10 @@ To learn more, [check out the guide](https://sirplugin.com/guide.html?utm_source
 
 1. Upload `smart-image-resize` folder to the `/wp-content/plugins/` directory
 1. Activate the plugin through the 'Plugins' menu in WordPress
- 
+
  _**Note**: Make sure PHP Fileinfo extension is enabled in you server._
 
- == Frequently Asked Questions == 
+ == Frequently Asked Questions ==
 
 = How can I regenerate thumbnails I already added to the media library? =
 
@@ -73,7 +71,8 @@ To regenerate thumbnails:
 
 = I get an error when I upload an image =
 
-Make sure PHP extension `fileinfo` is enabled. 
+Make sure PHP extension `fileinfo` is enabled.
+
 
 == Screenshots ==
 
@@ -83,6 +82,14 @@ Make sure PHP extension `fileinfo` is enabled.
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.3 =
+ * Added a built-in tool to regenerate thumbnails.
+ * woocommerce_single size is now selected by default.
+ * Stability improvement.
+
+= 1.2.4 =
+ * Fix srcset images not loaded when WebP is enabled.
 
 = 1.2.3 =
  * Set GD driver as default.

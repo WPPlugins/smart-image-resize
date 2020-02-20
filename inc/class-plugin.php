@@ -2,6 +2,8 @@
 
 namespace WP_Smart_Image_Resize;
 
+use WP_Smart_Image_Resize\Core\Hook;
+
 /**
  * Class WP_Smart_Image_Resize\Plugin
  *
@@ -41,13 +43,23 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
                 null,
                 true
             );
+
+            wp_enqueue_script('jquery-ui-progressbar');
+
             wp_enqueue_script(
                 WP_SIR_NAME,
                 WP_SIR_URL . 'js/scripts.js',
-                ['multi-select', 'wp-color-picker'],
+                ['multi-select', 'wp-color-picker', 'jquery-ui-progressbar'],
                 WP_SIR_VERSION,
                 true
             );
+
+            wp_localize_script('wp-smart-image-resize','wp_sir_object', [
+                'ajax_url' => admin_url('admin-ajax.php'),
+                'nonce'=> wp_create_nonce('wp-sir-ajax')
+            ]);
+
+
         }
 
         /**
@@ -57,6 +69,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
          */
         public function enqueue_styles()
         {
+
             wp_enqueue_style('wp-color-picker');
             $wp_scripts = wp_scripts();
 
@@ -88,12 +101,14 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
          */
         public function load_dependencies()
         {
-            require WP_SIR_DIR . 'inc/vendor/autoload.php';
+            require_once WP_SIR_DIR . 'inc/vendor/autoload.php';
             require_once WP_SIR_DIR . 'inc/helpers.php';
             require_once WP_SIR_DIR . 'functions.php';
             require_once WP_SIR_DIR . 'inc/class-wp-sir.php';
+            require_once WP_SIR_DIR . 'inc/RegenerateThumbnails.php';
             require_once WP_SIR_DIR . 'inc/class-resize.php';
             require_once WP_SIR_DIR . 'inc/class-settings.php';
+            require_once WP_SIR_DIR . 'inc/hooks.php';
 
             if (extension_loaded('fileinfo')) {
                 $config = ['driver' => apply_filters('wp_sir_driver', 'gd')];

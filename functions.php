@@ -162,8 +162,6 @@ if ( ! function_exists('wp_sir_get_additional_sizes')) :
                 'medium',
                 'medium_large',
                 'large',
-                'woocommerce_single',
-                'shop_single',
             ))) {
                 $custom_sizes[ $k ] = $size;
             }
@@ -303,3 +301,5 @@ if ( ! function_exists('wp_sir_is_attached_to')) {
         }
     }
 }
+
+  

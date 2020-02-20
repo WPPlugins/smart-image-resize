@@ -269,6 +269,7 @@ if ( ! class_exists('\WP_Smart_Image_Resize\Settings')) :
                 WP_SIR_NAME,
                 'wp_sir_settings_general'
             );
+
         }
 
         function settings_field_enable_trim()
@@ -446,20 +447,7 @@ if ( ! class_exists('\WP_Smart_Image_Resize\Settings')) :
                 'title'   => esc_html__('FAQ', WP_SIR_NAME),
                 'content' =>
                     '<h3>How to resize existing images?</h3>' .
-                    '<p>Install <a href="' .
-                    admin_url(
-                        'plugin-install.php?s=regenerate+thumbnails&tab=search&type=term'
-                    ) .
-                    '" target="_blank">Regenerate Thumbnails</a> plugin and follow the steps below: </p>' .
-                    '<ol><li>Navigate to Tools > Regenerate Thumbnails</li>' .
-                    '<li><p>Uncheck <b>Skip regenerating existing correctly sized thumbnails (faster).</b></p>' .
-                    '<img src="' . (WP_SIR_URL . 'images/rt_setting1.png') .
-                    '" alt="" width="400"></li>' .
-                    '<li><p>Click on <b>Regenerate Thumbnails For All n Attachments</b> button.</p>' .
-                    '<img src="' .
-                    WP_SIR_URL .
-                    'images/rt_setting2.png' .
-                    '" alt="" width="400"></li></ol>'
+                    '<p>Click on "Regenerate Thumbnails" tab, then click on "Regenerate Now" button.<p>' 
             ));
 
             /* block-p */
