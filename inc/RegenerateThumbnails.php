@@ -106,17 +106,14 @@ class RegenerateThumbnails
         ORDER BY ID LIMIT %d OFFSET %d";
 
         $attachments = $wpdb->get_results($wpdb->prepare($sql, self::PER_PAGE, $offset), ARRAY_A);
-
-        $attachments = array_filter($attachments, function ($attachment) {
-            return $this->isRegeneratable(($attachment[ 'ID' ]));
-        });
-
-        foreach ($attachments as $i => $attachment) {
-            $attachments[ $i ][ 'thumbnail_url' ] = wp_get_attachment_image_url($attachment[ 'ID' ],
-                'woocommerce_thumbnail');
+        
+        $filtered_attachments = [];
+        foreach($attachments as $attachment){
+            if($this->isRegeneratable(($attachment[ 'ID' ]))){
+                $filtered_attachments[] = $attachment;
+            }
         }
-
-        return $attachments;
+        return $filtered_attachments;
 
     }
 

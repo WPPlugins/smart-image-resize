@@ -185,6 +185,7 @@
         var processedAttachment = regenerateState.attachments[0];
 
         regenerateState.attachments.shift();
+
         var partiallyDone = regenerateState.attachments.length === 0 && processedCount < regenerateState.total_count;
         var allDone = regenerateState.attachments.length === 0 && processedCount === regenerateState.total_count;
         if (allDone) {
@@ -194,10 +195,10 @@
             $startRegenButton.show();
             $regenerateProgressLabel.text('All done.');
         } else {
+            $regenerateProgressLabel.text('Regenerated: ' + processedAttachment['title']);
             if (partiallyDone) {
                 startRegenerate();
             } else {
-                $regenerateProgressLabel.text('Regenerated: ' + processedAttachment['title']);
                 regenThumbnail();
             }
         }
@@ -208,6 +209,11 @@
         if (regeneratePaused) {
             return;
         }
+
+        if (regenerateState.attachments.length === 0) {
+            return;
+        }
+
         $pauseRegenButton.show();
         $resumeRegenerateButton.hide();
         var payload = {
