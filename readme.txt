@@ -7,7 +7,7 @@ Tested up to: 5.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -85,6 +85,10 @@ Make sure PHP extension `fileinfo` is enabled.
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.3.4 =
+
+ * Stability improvement
 
 = 1.3.3 =
 
