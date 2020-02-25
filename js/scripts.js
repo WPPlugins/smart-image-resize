@@ -5,11 +5,11 @@
     var $colorPicker = $('#wpSirColorPicker'),
         $sizesSelect = $('#wpSirResizeSizes'),
         $compressImageSlider = $('.wpSirSlider'),
-        $regenerateProgressBar = $("#wp-sir-regenerate-progress-bar"),
-        $regenerateProgressLabel = $("#wp-sir-regenerate-progress-label"),
-        $startRegenButton = $('#wp-sir-start-regenerate'),
-        $pauseRegenButton = $('#wp-sir-pause-regenerate'),
-        $resumeRegenerateButton = $('#wp-sir-resume-regenerate'),
+        // $regenerateProgressBar = $("#wp-sir-regenerate-progress-bar"),
+        // $regenerateProgressLabel = $("#wp-sir-regenerate-progress-label"),
+        // $startRegenButton = $('#wp-sir-start-regenerate'),
+        // $pauseRegenButton = $('#wp-sir-pause-regenerate'),
+        // $resumeRegenerateButton = $('#wp-sir-resume-regenerate'),
         toggleButtons = document.getElementsByClassName('wp-sir-as-toggle');
 
     // STATES
@@ -29,9 +29,9 @@
     // ------------------------------------------------------------------------------------------
     // REGISTER EVENTS
     // ------------------------------------------------------------------------------------------
-    $startRegenButton.on('click', onRegenerate);
-    $pauseRegenButton.on('click', onPauseRegenerate);
-    $resumeRegenerateButton.on('click', onResumeRegenerate);
+    // $startRegenButton.on('click', onRegenerate);
+    // $pauseRegenButton.on('click', onPauseRegenerate);
+    // $resumeRegenerateButton.on('click', onResumeRegenerate);
     //$regenerateInBackgroundButton.on('click', onRegenerateInBackground);
     // ------------------------------------------------------------------------------------------
     // INITILIAZE COLOR PICKER

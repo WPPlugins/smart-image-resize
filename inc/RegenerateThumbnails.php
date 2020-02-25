@@ -17,13 +17,13 @@ class RegenerateThumbnails
     const PER_PAGE = 10;
 
 
-    public function isRegeneratable($attachmentId)
-    { 
-        if ('site-icon' === get_post_meta($attachmentId, '_wp_attachment_context', true)) {
+    public function isRegeneratable( $attachmentId )
+    {
+        if ( 'site-icon' === get_post_meta( $attachmentId, '_wp_attachment_context', true ) ) {
             return false;
         }
 
-        return wp_attachment_is_image($attachmentId);
+        return wp_attachment_is_image( $attachmentId );
 
     }
 
@@ -35,15 +35,15 @@ class RegenerateThumbnails
      */
     public function sendImageAttachments()
     {
-        $page = isset($_GET[ 'page' ]) ? max(intval($_GET[ 'page' ]), 1) : 1;
-        $offset = ($page -  1) * SELF::PER_PAGE;
-        wp_send_json_success([
+        $page   = isset( $_GET[ 'page' ] ) ? max( intval( $_GET[ 'page' ] ), 1 ) : 1;
+        $offset = ( $page - 1 ) * SELF::PER_PAGE;
+        wp_send_json_success( [
             'total_count'     => $this->countImageAttachments(),
             // TODO: resume after page was loaded using `use WC_Regenerate_Images;.
             'processed_count' => $this->countProcessedImages(),
-            'next_page'     => $page + 1,
-            'attachments'     => $this->getImageAttachments($offset)
-        ]);
+            'next_page'       => $page + 1,
+            'attachments'     => $this->getImageAttachments( $offset )
+        ] );
         wp_die();
     }
 
@@ -74,13 +74,13 @@ class RegenerateThumbnails
         WHERE post_type = 'attachment'
         AND post_mime_type LIKE 'image/%'";
 
-        $attachments = $wpdb->get_results($sql, ARRAY_A);
+        $attachments = $wpdb->get_results( $sql, ARRAY_A );
 
-        $attachments = array_filter($attachments, function ($attachment) {
-            return $this->isRegeneratable(($attachment[ 'ID' ]));
-        });
+        $attachments = array_filter( $attachments, function ( $attachment ) {
+            return $this->isRegeneratable( ( $attachment[ 'ID' ] ) );
+        } );
 
-        return count($attachments);
+        return count( $attachments );
     }
 
     /**
@@ -92,11 +92,11 @@ class RegenerateThumbnails
      *
      */
 
-    public function getImageAttachments($offset)
+    public function getImageAttachments( $offset )
     {
         global $wpdb;
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            ini_set('display_errors', '1');
+        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+            ini_set( 'display_errors', '1' );
         }
 
         $sql = "SELECT ID, post_title as title
@@ -105,14 +105,15 @@ class RegenerateThumbnails
         AND post_mime_type LIKE 'image/%'
         ORDER BY ID LIMIT %d OFFSET %d";
 
-        $attachments = $wpdb->get_results($wpdb->prepare($sql, self::PER_PAGE, $offset), ARRAY_A);
-        
+        $attachments = $wpdb->get_results( $wpdb->prepare( $sql, self::PER_PAGE, $offset ), ARRAY_A );
+
         $filtered_attachments = [];
-        foreach($attachments as $attachment){
-            if($this->isRegeneratable(($attachment[ 'ID' ]))){
+        foreach ( $attachments as $attachment ) {
+            if ( $this->isRegeneratable( ( $attachment[ 'ID' ] ) ) ) {
                 $filtered_attachments[] = $attachment;
             }
         }
+
         return $filtered_attachments;
 
     }
@@ -125,18 +126,18 @@ class RegenerateThumbnails
     {
 
         try {
-            check_ajax_referer('wp-sir-ajax', 'nonce');
-            $attachmentId          = intval($_POST[ 'attachment_id' ]);
-            $attachment            = get_post($attachmentId);
-            $newAttachmentMetadata = wp_generate_attachment_metadata($attachmentId, get_attached_file($attachmentId));
-            wp_update_attachment_metadata($attachmentId, $newAttachmentMetadata);
+            check_ajax_referer( 'wp-sir-ajax', 'nonce' );
+            $attachmentId = intval( $_POST[ 'attachment_id' ] );
+            $attachment   = get_post( $attachmentId );
+            $newMetadata  = wp_generate_attachment_metadata( $attachmentId, get_attached_file( $attachmentId ) );
 
-            wp_send_json_success([
-                'title' => $attachment->post_title
-            ]);
+            wp_update_attachment_metadata( $attachmentId, $newMetadata );
+
+            wp_send_json_success( [ 'title' => $attachment->post_title ] );
+
             wp_die();
-        } catch (Exception $e) {
-            wp_send_json_error(['message' => $e->getMessage()]);
+        } catch ( Exception $e ) {
+            wp_send_json_error( [ 'message' => $e->getMessage() ] );
             wp_die();
         }
 
@@ -150,8 +151,8 @@ class RegenerateThumbnails
     public function notifyUponCompletion()
     {
 
-        if (Settings::get('notify_after_regenerate')) {
-            @mail(wp_get_current_user()->email, 'Thumbnails regenerated!', 'Thumbnails regenerated!');
+        if ( Settings::get( 'notify_after_regenerate' ) ) {
+            @mail( wp_get_current_user()->email, 'Thumbnails regenerated!', 'Thumbnails regenerated!' );
         }
 
     }
@@ -160,27 +161,27 @@ class RegenerateThumbnails
     {
         try {
             WC_Regenerate_Images::queue_image_regeneration();
-            wp_send_json_success(['message' => 'Thumbnail regeneration is running in the background. Depending on the amount of images in your store this may take a while.']);
+            wp_send_json_success( [ 'message' => 'Thumbnail regeneration is running in the background. Depending on the amount of images in your store this may take a while.' ] );
             wp_die();
-        } catch (\Exception $e) {
-            wp_send_json_error(['message' => $e->getMessage()]);
+        } catch ( \Exception $e ) {
+            wp_send_json_error( [ 'message' => $e->getMessage() ] );
             wp_die();
         }
     }
 
     public static function isRunningInBackground()
     {
-        return ! (new WC_Regenerate_Images_Request())->is_running();
+        return ! ( new WC_Regenerate_Images_Request() )->is_running();
     }
 
     public function cancelRunInBackground()
     {
         try {
             WC_Regenerate_Images::dismiss_regenerating_notice();
-            wp_send_json_success(['message' => 'Thumbnail regeneration has been cancelled.']);
+            wp_send_json_success( [ 'message' => 'Thumbnail regeneration has been cancelled.' ] );
             wp_die();
-        } catch (Exception $e) {
-            wp_send_json_error(['message' => $e->getMessage()]);
+        } catch ( Exception $e ) {
+            wp_send_json_error( [ 'message' => $e->getMessage() ] );
             wp_die();
         }
     }

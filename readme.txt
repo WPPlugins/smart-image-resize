@@ -7,7 +7,7 @@ Tested up to: 5.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -44,9 +44,12 @@ Get faster chat and email support.
 
 After installation, new images will be automatically resized and adjusted on upload.
 
-If you have already uploaded product images to Media Library, you will have to regenerate thumbnails:
-1. Navigate to WooCommerce > Smart Image Resize > Regenerate Thumbnails tab.
-2. Click on "Regenerate Now" button.
+If you have already uploaded product images to Media Library, follow these steps to regenerate thumbnails:
+
+1. Install Regenerate Thumbnails plugin.
+2. Navigate to Tools > Regenerate Thumbnails.
+3. Uncheck Skip regenerating existing correctly sized thumbnails (faster) option.
+4. Finally, click on Regenerate Thumbnails for the N Featured Images Only button.
 
 Optionally, you can change settings to fit your needs under WooCommerce > Smart Image Resize.
 
@@ -82,6 +85,9 @@ Make sure PHP extension `fileinfo` is enabled.
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.3.2 =
+ * Added thumbnails regeneration steps under "Regenerate Thumbnails" tab.
 
 = 1.3.1 =
  * Fixed a minor bug in Regenerate Thumbnails tool.

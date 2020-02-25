@@ -300,6 +300,12 @@ if ( ! function_exists('wp_sir_is_attached_to')) {
             return function_exists('imagewebp');
         }
     }
+
+    if(!function_exists('wp_sir_regen_thumb_active')){
+        function wp_sir_regen_thumb_active(){
+          return in_array('regenerate-thumbnails/regenerate-thumbnails.php', apply_filters('active_plugins', get_option('active_plugins')));
+        }
+    }
 }
 
   

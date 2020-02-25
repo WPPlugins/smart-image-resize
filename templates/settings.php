@@ -41,28 +41,25 @@ $activeTab = isset($_GET[ 'tab' ]) ? $_GET[ 'tab' ] : 'general';
 
     <?php else: ?>
         <div class="wp-sir-regenerate-thumbnails" style="padding:10px">
-            <p>Click on "Regenerate Now" button to regenerate your shop thumbnails to match your settings.</p>
-            <div id="wp-sir-regenerate-progress-bar" style="display:none">
-            </div>
-            <div id="wp-sir-regenerate-progress-label" style="font-size: 16px;
-    margin-top: 10px;"></div>
-
-            <div style="display:flex; align-items:center;margin-top:20px">
-                <button type="button" class="button-primary" id="wp-sir-start-regenerate">Regenerate Now</button>
-                <button type="button" class="button-primary" id="wp-sir-pause-regenerate" style="display:none">Pause
-                </button>
-                <button type="button" class="button-primary" id="wp-sir-resume-regenerate" style="display:none">Resume
-                </button>
-                <!-- <button type="button" class="button" style="margin-left:10px;
-            <?php //echo RegenerateThumbnails::isRunningInBackground()? 'display:none': '' ?>
-            
-            " id="wp-sir-regenerate-in-background">Run in background</button>
-            <button type="button" class="button" style="margin-left:10px;
-              <?php //echo !RegenerateThumbnails::isRunningInBackground()? 'display:none': '' ?>
-            " id="wp-sir-cancel-regen-in-background">Cancel background regeneration</button> -->
-
-
-            </div>
+            <p style="margin-bottom:5px">Follow these steps to regenerate your shop thumbnails to match your settings.</p>
+            <ol>
+                <?php if(!wp_sir_regen_thumb_active()): ?>
+                 <li>Install <a href="<?php echo admin_url('plugin-install.php?s=Regenerate+Thumbnails&tab=search&type=term')?>">Regenerate Thumbnails plugin</a>.</li>
+                <?php endif; ?>
+                <li>Navigate to 
+                    <?php if(wp_sir_regen_thumb_active()): ?>
+                        <a href="<?php echo admin_url()?>tools.php?page=regenerate-thumbnails">Tools > Regenerate Thumbnails</a>.</li>
+                    <?php else: ?>
+                        Tools > Regenerate Thumbnails.
+                    <?php endif; ?>
+                    </li>
+                <li>Uncheck <b>Skip regenerating existing correctly sized thumbnails (faster)</b> option, then click on <b>Regenerate Thumbnails For The N Featured Images Only</b>:
+               <p>
+               <img src="<?php echo WP_SIR_URL ?>/images/regeneratethumbs.png" alt="" style="margin-bottom5px;max-width: 800px; border: 1px solid rgba(85, 85, 85, 0.3215686274509804);box-shadow: 1px 3px 8px -1px rgba(0, 0, 0, 0.1411764705882353);">
+               </p>
+                </li>
+               
+            </ol>
         </div>
 
 
