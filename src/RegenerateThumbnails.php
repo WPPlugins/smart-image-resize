@@ -23,6 +23,10 @@ class RegenerateThumbnails
             return false;
         }
 
+        if ( ! wp_sir_is_attached_to( $attachmentId, 'product' ) ) {
+            return false;
+        }
+
         return wp_attachment_is_image( $attachmentId );
 
     }
@@ -95,6 +99,7 @@ class RegenerateThumbnails
     public function getImageAttachments( $offset )
     {
         global $wpdb;
+
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             ini_set( 'display_errors', '1' );
         }

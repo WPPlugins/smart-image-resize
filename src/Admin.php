@@ -13,8 +13,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
-    class Settings
+    class Admin
     {
+
+        protected static $instance = null;
+
+        /**
+         * @return Admin
+         */
+        public static function get_instance()
+        {
+            if ( is_null( static::$instance ) ) {
+                static::$instance = new Admin;
+            }
+
+            return static::$instance;
+        }
+
         public function init()
         {
             // Add plugin to WooCommerce menu.
@@ -442,13 +457,6 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                     '<p><strong>Trim whitespace:</strong> Remove unwanted whitespace around image to make all images look uniform.</p>' .
                     '<p><strong>Convert to JPG format:</strong> If transparent images aren\'t required, it\'s recommanded to convert images to JPG to boost page load speed.</p>' .
                     '<p><strong>Enable WebP format:</strong> WebP is the rockstart of image formats. Using WebP can dramatically reduce image file size without losing the quality of the image. WebP is widely supported by all modern browsers, otherwise, it fallbacks automatically to standard image.</p>'
-            ) );
-            $screen->add_help_tab( array(
-                'id'      => 'wp-sir-help-tab2',
-                'title'   => esc_html__( 'FAQ', WP_SIR_NAME ),
-                'content' =>
-                    '<h3>How to resize existing images?</h3>' .
-                    '<p>Click on "Regenerate Thumbnails" tab, then click on "Regenerate Now" button.<p>'
             ) );
 
             /* block-p */

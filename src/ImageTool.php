@@ -3,9 +3,10 @@
 namespace WP_Smart_Image_Resize;
 
 use \Exception;
+use \Intervention\Image\ImageManager;
 
 /*
- * Class WP_Smart_Image_Resize\Resize
+ * Class WP_Smart_Image_Resize\ImageTool
  *
  * @package WP_Smart_Image_Resize\Inc
  */
@@ -14,9 +15,29 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit();
 }
 
-if ( ! class_exists( '\WP_Smart_Image_Resize\Resize' ) ) :
-    class Resize extends WP_SIR
+if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
+    final  class ImageTool
     {
+        protected static $instance = null;
+        protected $manager;
+
+        /**
+         * @return ImageTool
+         */
+        public static function get_instance()
+        {
+            if ( is_null( static::$instance ) ) {
+                static::$instance = new ImageTool;
+            }
+
+            return static::$instance;
+        }
+
+        public function __construct()
+        {
+            $config        = [ 'driver' => apply_filters( 'wp_sir_driver', 'gd' ) ];
+            $this->manager = new ImageManager( $config );
+        }
 
         /**
          * Register hooks.
@@ -60,6 +81,46 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Resize' ) ) :
              */
 
             add_filter( 'woocommerce_regenerate_images_intermediate_image_sizes', [ $this, 'addSelectedSizes' ] );
+
+            add_filter( 'rest_attachment_query', [ $this, 'filter_regeneratable_images' ], 99, 2 );
+
+        }
+
+
+        /**
+         * Filter regeneratable images.
+         *
+         * @param array $args
+         * @param \WP_REST_Request $request
+         *
+         * @return array
+         */
+        function filter_regeneratable_images( $args, $request )
+        {
+
+            try {
+
+
+                if ( ! $request->get_param( 'is_regeneratable' ) ) {
+                    return $args;
+                }
+
+                if ( ! $this->is_resize_canvas_enabled() ) {
+                    return $args;
+                }
+
+                if ( count( $regeneratable_attachment_ids = wp_sir_get_regeneratable_images() ) === 0 ) {
+                    $regeneratable_attachment_ids = [ -1 ];
+                }
+
+                $args[ 'post__in' ] = empty( $args[ 'post__in' ] )
+                    ? $regeneratable_attachment_ids
+                    : array_merge( (array)$args[ 'post__in' ], $regeneratable_attachment_ids );
+
+            } catch ( Exception $e ) {
+            }
+
+            return $args;
         }
 
         /**
@@ -88,7 +149,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Resize' ) ) :
 
         function isProcessable( $metadata, $attachmentId )
         {
-            return $this->isResizeCanvasEnabled()
+            return $this->is_resize_canvas_enabled()
                    && wp_attachment_is_image( $attachmentId )
                    && ! empty( $metadata );
         }
@@ -211,7 +272,10 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Resize' ) ) :
 
                 $metadata[ 'sizes' ] = array_merge( $metadata[ 'sizes' ], $newSizes );
                 update_post_meta( $attachment_id, '_attachment_resized', current_time( 'mysql' ) );
+
+                /* block-f */
                 wp_sir_update_quota( $attachment_id );
+                /* #block-f */
                 @wp_cache_flush();
 
                 return $metadata;
@@ -233,7 +297,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Resize' ) ) :
          */
         function isCurrentPostTypedAllowed( $attachmentId )
         {
-            $postType = apply_filters( 'wp_sir_resize_post_type', null, $attachmentId );
+            $postType = apply_filters( 'wp_sir_resize_post_type', 'product', $attachmentId );
 
             return $this->isAttachedToPostType( $attachmentId, $postType );
         }
@@ -453,7 +517,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Resize' ) ) :
          *
          * @return bool
          */
-        private function isResizeCanvasEnabled()
+        private function is_resize_canvas_enabled()
         {
             return wp_sir_get_settings()[ 'enable' ];
         }
@@ -565,7 +629,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Resize' ) ) :
             $canLoad = wp_sir_get_settings()[ 'enable_webp' ]
                        && wp_sir_is_webp_supported()
                        && wp_sir_is_attached_to( $attachmentId,
-                    apply_filters( 'wp_sir_resize_post_type', null, $attachmentId ) )
+                    apply_filters( 'wp_sir_resize_post_type', 'product', $attachmentId ) )
                        && ! is_admin();
 
             return apply_filters( 'wp_sir_load_webp', $canLoad );
