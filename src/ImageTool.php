@@ -83,9 +83,19 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
             add_filter( 'woocommerce_regenerate_images_intermediate_image_sizes', [ $this, 'addSelectedSizes' ] );
 
             add_filter( 'rest_attachment_query', [ $this, 'filter_regeneratable_images' ], 99, 2 );
-
+            add_filter( 'wp_sir_resize_post_type', [ $this, 'add_product_variation_posttype' ], PHP_INT_MAX );
         }
 
+        function add_product_variation_posttype( $post_type )
+        {
+            $post_type = (array)$post_type;
+            if ( in_array( 'product', $post_type, true ) ) {
+                $post_type[] = 'product_variation';
+            }
+
+            return $post_type;
+
+        }
 
         /**
          * Filter regeneratable images.

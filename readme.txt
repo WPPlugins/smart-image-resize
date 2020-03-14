@@ -7,7 +7,7 @@ Tested up to: 5.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -86,6 +86,10 @@ Make sure PHP extension `fileinfo` is enabled.
 
 == Changelog ==
 
+= 1.3.6 =
+
+ * Fix a minor issue with image parent post type detection.
+ * Added a new filter `wp_sir_regeneratable_post_status` to change regeneratable product status. Default: `publish`
 
 = 1.3.5 =
 

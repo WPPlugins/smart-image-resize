@@ -261,25 +261,33 @@ if ( ! function_exists( 'wp_sir_is_attached_to' ) ) {
     function wp_sir_is_attached_to( $attachment_id, $post_type = null )
     {
 
-        // invalid attachment.
         if ( empty( $attachment_id ) || ! get_post( $attachment_id ) ) {
             return false;
         }
 
-        // no post type, then all uploaded images will be proceeded.
         if ( empty( $post_type ) ) {
             return true;
         }
 
-        $parent_id = wp_get_post_parent_id( $attachment_id );
+        $post_type = (array)$post_type;
 
-        if ( empty( $parent_id ) ) {
+        global $wpdb;
+
+        $sql = "SELECT pm.post_id from {$wpdb->postmeta} pm
+        JOIN {$wpdb->posts} p
+        ON p.ID = pm.post_id
+        WHERE ( pm.meta_key = '_thumbnail_id' OR pm.meta_key = '_product_image_gallery' )
+        AND meta_value = %d";
+
+        $post_id = $wpdb->get_var( $wpdb->prepare( $sql, $attachment_id ) );
+
+        if ( empty( $post_id ) ) {
             return false;
         }
 
-        return in_array( get_post_type( $parent_id ), (array)$post_type );
-    }
+        return in_array( get_post_type( $post_id ), $post_type, true );
 
+    }
 
     if ( ! function_exists( 'wp_sir_is_imagick_installed' ) ) {
 
@@ -316,21 +324,25 @@ function wp_sir_get_regeneratable_images()
 {
     global $wpdb;
     $post_type = (array)apply_filters( 'wp_sir_resize_post_type', 'product' );
+    if ( empty( $post_type ) ) {
+        $post_type = [ 'product' ];
+    }
 
     if ( empty( $post_type ) ) {
         return [];
     }
 
     $post_type_placeholder = implode( ',', array_fill( 0, count( $post_type ), '%s' ) );
-    $sql                   = "SELECT pm.meta_value FROM $wpdb->posts p 
+
+    $post_status = (array)apply_filters( 'wp_sir_regeneratable_post_status', 'publish' );
+
+    $sql                          = "SELECT pm.meta_value FROM $wpdb->posts p 
                         LEFT JOIN $wpdb->postmeta pm 
                         ON pm.post_id = p.ID 
                         WHERE p.post_type IN ($post_type_placeholder)
-                        AND p.post_status = 'publish'
+                        AND p.post_status = '%s'
                         AND ( pm.meta_key = '_thumbnail_id' OR pm.meta_key = '_product_image_gallery' )";
-
-    $attachment_ids = $wpdb->get_col( $wpdb->prepare( $sql, $post_type ) );
-
+    $attachment_ids               = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( $post_type, $post_status ) ) );
     $regeneratable_attachment_ids = [];
 
     foreach ( $attachment_ids as $id ) {
