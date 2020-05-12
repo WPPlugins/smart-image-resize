@@ -48,7 +48,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             add_action( 'admin_init', [ $this, 'init_settings' ] );
 
             // Add settings help tab.
-            add_action( 'contextual_help', [ $this, 'settings_help' ], 5, 3 );
+            //add_action( 'contextual_help', [ $this, 'settings_help' ], 5, 3 );
 
             add_filter( 'plugin_action_links_' . WP_SIR_BASENAME, [
                 $this,

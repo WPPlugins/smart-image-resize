@@ -19,19 +19,6 @@ class Helpers
     }
 
     /**
-     * Print errors for ajax request.
-     *
-     * @return void
-     */
-    public static function printErrors()
-    {
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_reporting(E_ALL);
-            ini_set('display_errors', 1);
-        }
-    }
-
-    /**
      * Replace a given file extension with an another given extension.
      *
      * @param string $file File name/base path.

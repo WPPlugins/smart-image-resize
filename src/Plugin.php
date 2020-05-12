@@ -18,6 +18,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
 
         protected static $instance = null;
 
+        /**
+         * @return Plugin
+         */
         public static function get_instance()
         {
             if ( is_null( static::$instance ) ) {

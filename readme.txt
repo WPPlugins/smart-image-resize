@@ -1,13 +1,13 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
-Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, resize images in WooCommerce, aspect ratio image
+Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, resize images in WooCommerce, aspect ratio image, correct product image size, fit image, fit image size, fit image dimensions, insert watermark, remove image whitespace, remove picture empty space
 Requires at least: 4.0
-Tested up to: 5.3
+Tested up to: 5.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.3.6
+Stable tag: 1.3.7
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -85,6 +85,10 @@ Make sure PHP extension `fileinfo` is enabled.
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.3.7 =
+
+ * Stability improvement.
 
 = 1.3.6 =
 
@@ -246,6 +250,6 @@ Improve stability
 
  == Upgrade Notice ==
  
-  = 1.3.1 =
+= 1.3.1 =
 
 * A new built-in tool to regenerate thumbnails.
