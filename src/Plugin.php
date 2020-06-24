@@ -47,6 +47,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
          */
         public function enqueue_scripts()
         {
+            if( ! $this->can_enqueue_scripts() ){
+                return;
+            }
             wp_enqueue_script( 'wp-color-picker' );
             wp_enqueue_script(
                 'multi-select',
@@ -81,6 +84,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
          */
         public function enqueue_styles()
         {
+            if( ! $this->can_enqueue_scripts() ){
+                return;
+            }
 
             wp_enqueue_style( 'wp-color-picker' );
             $wp_scripts = wp_scripts();
@@ -106,6 +112,12 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
             );
         }
 
+        function can_enqueue_scripts(){
+            $screen = get_current_screen();
+            if(! $screen || !is_object($screen)) return false;
+            if(strpos($screen->id, 'smart-image-resize') === false) return false;
+            return true;
+        }
         /**
          * Load plugin dependencies.
          *
@@ -116,7 +128,6 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
             require_once WP_SIR_DIR . 'src/vendor/autoload.php';
             require_once WP_SIR_DIR . 'src/helpers.php';
             require_once WP_SIR_DIR . 'src/functions.php';
-            //require_once WP_SIR_DIR . 'src/RegenerateThumbnails.php';
             require_once WP_SIR_DIR . 'src/ImageTool.php';
             require_once WP_SIR_DIR . 'src/Admin.php';
             require_once WP_SIR_DIR . 'src/hooks.php';

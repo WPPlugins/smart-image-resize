@@ -11,18 +11,24 @@ use \Intervention\Image\ImageManager;
  * @package WP_Smart_Image_Resize\Inc
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-    exit();
-}
+defined( 'ABSPATH' ) || exit;
 
 if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
+
     final  class ImageTool
     {
+        /**
+         * @var \WP_Smart_Image_Resize\ImageTool $instance
+         */
         protected static $instance = null;
+
+        /**
+         * @var \Intervention\Image\ImageManager
+         */
         protected $manager;
 
         /**
-         * @return ImageTool
+         * @return \WP_Smart_Image_Resize\ImageTool
          */
         public static function get_instance()
         {
@@ -35,7 +41,8 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
 
         public function __construct()
         {
-            $config        = [ 'driver' => apply_filters( 'wp_sir_driver', 'gd' ) ];
+            $config = [ 'driver' => apply_filters( 'wp_sir_driver', 'gd' ) ];
+
             $this->manager = new ImageManager( $config );
         }
 
@@ -44,45 +51,151 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          */
         public function init()
         {
-            /**
-             * Start manipulation.
-             */
-            add_filter( 'wp_generate_attachment_metadata', [ $this, 'manipulate_image' ], PHP_INT_MAX, 2 );
+            // Do magic.
+            add_filter( 'wp_generate_attachment_metadata', [ $this, 'manipulate_image' ],
+                apply_filters( 'wp_sir_priority', 9 ),
+                2 );
 
-            add_filter( 'wp_get_attachment_metadata', [ $this, 'force_original_metadata' ], PHP_INT_MAX, 2 );
+            // Force unfiltered metadata.
+            add_filter( 'wp_get_attachment_metadata', [ $this, 'force_original_metadata' ], PHP_INT_MAX - 1, 2 );
+
+            // Strip out old thumbnails.
+            add_filter( 'wp_get_attachment_metadata', [ $this, 'strip_old_thumbnails' ], PHP_INT_MAX, 2 );
+
+            // Load WEBP images if supported/enabled.
             add_filter( 'wp_get_attachment_image_src', [ $this, 'load_webp' ], PHP_INT_MAX, 4 );
-            add_filter( 'wp_calculate_image_srcset_meta', [ $this, 'set_srcset' ], PHP_INT_MAX, 4 );
-            /**
-             * Delete WebP images after deleting an image.
-             */
-            add_action( 'delete_attachment', [ __CLASS__, 'deleteWebPImages' ] );
-            /**
-             * Prevent WooCommerce from regenerating thumbnails on the fly.
-             */
+
+            // Handle srcset metadata when WEBP is enabled/supported.
+            add_filter( 'wp_calculate_image_srcset_meta', [ $this, 'set_srcset_for_webp' ], PHP_INT_MAX, 4 );
+
+            // Delete WEBP images on attachment deletion.
+            add_action( 'delete_attachment', [ __CLASS__, 'delete_webp_images' ] );
+
+            // Prevent WooCommerce from resizeing images on the fly.
             add_filter( 'woocommerce_image_sizes_to_resize', '__return_empty_array' );
 
-            /**
-             * Prevent Jetpack from regenerating thumbnails on the fly.
-             */
+            // Handle Jetpack compatibility
             add_filter( 'jetpack_photon_skip_image', '__return_true' );
 
-            /**
-             * Add selected sizes to WC background regenerate.
-             */
+            add_filter( 'jetpack_photon_override_image_downsize', [ $this, 'jetpack_photon_override_image_downsize' ],
+                19, 2 );
 
-            add_filter( 'woocommerce_regenerate_images_intermediate_image_sizes', [ $this, 'addSelectedSizes' ] );
+            // Hook into WC regenerate tool to add user selected sizes.           
+            add_filter( 'woocommerce_regenerate_images_intermediate_image_sizes', [
+                $this,
+                'set_images_to_process_in_background'
+            ] );
 
-            /**
-             * Auto-add "product_variation" to allowed post types.
-             */
             add_filter( 'wp_sir_resize_post_type', [ $this, 'add_product_variation_posttype' ], PHP_INT_MAX );
+
+            // Handle Smush compatibility
+            $this->enable_smush_compatibility();
+            // Force woocommerce single on single product page.
+            add_filter( 'woocommerce_gallery_image_size', [ $this, 'force_woocommerce_single' ], PHP_INT_MAX );
+
+            add_filter( 'wp', [ $this, 'maybe_clear_cache' ] );
         }
 
+        /**
+         * @deprecated 1.3.9
+         */
+        function enable_smush_compatibility()
+        {
+            if ( ! apply_filters( 'wp_sir_enable_smush_compatibility', false ) ) {
+                return;
+            }
+
+            try {
+                if ( ! class_exists( '\Smush\WP_Smush' ) ) {
+                    return;
+                }
+
+                remove_action( 'wp_async_wp_generate_attachment_metadata',
+                    [ \Smush\WP_Smush::get_instance()->core()->mod->smush, 'wp_smush_handle_async' ] );
+
+            } catch ( Exception $e ) {
+            }
+        }
+
+
+        /**
+         * Add user selected sizes to WooCommerce regenerate tool.
+         *
+         * @hook woocommerce_regenerate_images_intermediate_image_sizes
+         *
+         * @param array $sizes
+         *
+         * @return array
+         */
+        function set_images_to_process_in_background( $sizes )
+        {
+
+            $allowed_sizes = apply_filters( 'wp_sir_sizes', wp_sir_get_settings()[ 'sizes' ] );
+
+            return array_merge( $sizes, $allowed_sizes );
+        }
+
+        /**
+         * Force woocommerce_single size on single product page.
+         *
+         * @hook woocommerce_gallery_image_size
+         *
+         * @param string $size
+         *
+         * @return string
+         */
+        function force_woocommerce_single( $size )
+        {
+
+            if ( ! apply_filters( 'wp_sir_force_woocommerce_single', true ) ) {
+                return $size;
+            }
+
+            $selected_sizes = apply_filters( 'wp_sir_sizes', wp_sir_get_settings()[ 'sizes' ] );
+
+            $woocommerce_single_selected = count(
+                                               array_intersect(
+                                                   [ 'woocommerce_single', 'shop_single' ],
+                                                   $selected_sizes
+                                               )
+                                           ) === 2;
+
+            if ( ! $woocommerce_single_selected ) {
+                return $size;
+            }
+
+            return 'woocommerce_single';
+        }
+
+
+        /**
+         * Prevent jetpack from overwriting adjusted images.
+         *
+         * @param bool $return
+         * @param array $image
+         *
+         * @return bool
+         */
+        function jetpack_photon_override_image_downsize( $return, $image )
+        {
+            return true;
+        }
+
+        /**
+         * Automatically add `product_variation` post type when `product` exists.
+         *
+         * @param string $post_type
+         *
+         * @return string|array
+         */
         function add_product_variation_posttype( $post_type )
         {
             $post_type = (array)$post_type;
+
             if ( in_array( 'product', $post_type, true ) ) {
+
                 $post_type[] = 'product_variation';
+
             }
 
             return $post_type;
@@ -99,9 +212,10 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          */
         function filter_regeneratable_images( $args, $request )
         {
-
+            if ( ! apply_filters( 'wpsir_filter_regeneratable_images', false ) ) {
+                return $args;
+            }
             try {
-
 
                 if ( ! $request->get_param( 'is_regeneratable' ) ) {
                     return $args;
@@ -116,7 +230,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
                 }
 
                 $args[ 'post__in' ] = empty( $args[ 'post__in' ] )
+
                     ? $regeneratable_attachment_ids
+
                     : array_merge( (array)$args[ 'post__in' ], $regeneratable_attachment_ids );
 
             } catch ( Exception $e ) {
@@ -126,47 +242,122 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
         }
 
         /**
-         * Prevent optimization plugins (e.g Jetpack) from regenerating thumbnails on the fly.
+         * Prevent optimization plugins (e.g Jetpack)
+         * from regenerating thumbnails on the fly.
          *
          * @param array $metadata
-         * @param int $attachmentId
+         * @param int $attachment_id
          *
          * @return array
          */
-        function force_original_metadata( $metadata, $attachmentId )
+        function force_original_metadata( $metadata, $attachment_id )
         {
-
-            if ( ! apply_filters( 'wp_sir_force_original_metadata', true ) ) {
+            if ( ! apply_filters( 'wp_sir_force_original_metadata', false ) ) {
                 return $metadata;
             }
 
-            if ( ! $this->is_processable( $metadata, $attachmentId ) ) {
+            if ( ! $this->is_regeneratable( $attachment_id, $metadata ) ) {
                 return $metadata;
             }
 
-            $originalMetadata = get_post_meta( $attachmentId, '_wp_attachment_metadata', true );
+            // Get unfiltered metadata.
+            $original_metadata = wp_get_attachment_metadata( $attachment_id, true );
 
-            if ( ! apply_filters( 'wp_sir_serve_old_thumbnails', false ) ) {
+            return ! empty( $original_metadata ) ? $original_metadata : $metadata;
+        }
 
-                if(isset($originalMetadata[ 'sizes' ]))
-               {
-                foreach ( array_keys( $originalMetadata[ 'sizes' ] ) as $size ) {
-                    if ( strpos( $size, '_old_' ) > 0 ) {
-                        unset( $originalMetadata[ 'sizes' ][ $size ] );
+
+        /**
+         * Remove *_old_* sizes.
+         *
+         * @param array $metadata
+         * @param int $attachment_id
+         *
+         * @return array
+         */
+        function strip_old_thumbnails( $metadata, $attachment_id )
+        {
+            if ( wp_is_admin_screen() ) {
+                return $metadata;
+            }
+
+            if ( ! apply_filters( 'wp_sir_strip_old_thumbnails', false ) ) {
+                return $metadata;
+            }
+
+            if ( ! $this->is_resize_canvas_enabled() ) {
+                return $metadata;
+            }
+
+            if ( ! wp_attachment_is_image( $attachment_id ) ) {
+                return $metadata;
+            }
+
+            if ( ! isset( $metadata[ 'sizes' ] ) || empty( $metadata[ 'sizes' ] ) ) {
+                return $metadata;
+            }
+
+            try {
+                foreach ( array_keys( $metadata[ 'sizes' ] ) as $size ) {
+                    if ( strpos( $size, '_old_' ) ) {
+                        unset( $metadata[ 'sizes' ][ $size ] );
                     }
                 }
-               }
+            } catch ( Exception $e ) {
             }
 
-            return is_array( $originalMetadata ) && ! empty( $originalMetadata ) ? $originalMetadata : $metadata;
+            return $metadata;
+
         }
 
-        function is_processable( $metadata, $attachmentId )
+        /**
+         * Check whether the given attachment is an image, the plugin
+         * is enabled, and the given metadata isn't empty.
+         *
+         * @param array $metadata
+         * @param int $attachment_id
+         *
+         * @return bool
+         */
+        function is_regeneratable( $attachment_id, $metadata )
         {
-            return $this->is_resize_canvas_enabled()
-                   && wp_attachment_is_image( $attachmentId )
-                   && ! empty( $metadata );
+            if ( ! $this->is_resize_canvas_enabled() ) {
+                return false;
+            }
+            if ( ! wp_attachment_is_image( $attachment_id ) ) {
+                return false;
+            }
+
+            if ( empty( $metadata ) ) {
+                $metadata = wp_get_attachment_metadata( $attachment_id );
+            }
+
+            if ( empty( $metadata ) ) {
+                return false;
+            }
+
+            if ( wp_sir_is_post_image_upload( $attachment_id ) ) {
+                return true;
+            }
+
+            // Maybe process category image
+            if ( wp_sir_is_term_image_upload() ) {
+                return true;
+            }
+
+            // e.g. Dokan
+            if ( wp_sir_is_frontend_upload() ) {
+                return true;
+            }
+
+            // Maybe process images uploaded through Media Library.
+            if ( wp_sir_is_media_library_upload() ) {
+                return true;
+            }
+
+            return wp_sir_is_attached_to( $attachment_id );
         }
+
 
         /**
          * Proceed resize.
@@ -180,7 +371,8 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
         {
 
             try {
-                if ( ! $this->is_processable( $metadata, $attachment_id ) ) {
+
+                if ( ! $this->is_regeneratable( $attachment_id, $metadata ) ) {
                     return $metadata;
                 }
 
@@ -190,23 +382,19 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
                 }
                 /* #block-f */
 
-                if ( ! $this->is_current_post_type_allowed( $attachment_id ) ) {
+                $original_image_path = wpsir_get_original_image_path( $attachment_id );
+
+                // Original image exists?
+                if ( ! is_readable( $original_image_path ) ) {
                     return $metadata;
                 }
 
-                $originalImageBasePath = get_attached_file( $attachment_id );
-
-                // In most cases, the original image file may not be found on server.
-                if ( ! is_readable( $originalImageBasePath ) ) {
-                    return $metadata;
-                }
-
-                $originalImage = $this->manager->make( $originalImageBasePath );
+                $original_image_object = $this->manager->make( $original_image_path );
 
                 /**
                  * Remove whitespace.
                  */
-                $this->trimWhitespace( $originalImage );
+                $this->trim_whitespace( $original_image_object );
 
                 /* block-p */
 /* #block-p */
@@ -215,17 +403,17 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
                  * Resize to the selected sizes.
                  */
 
-                $selectedSizes = $this->getSelectedSizes( $attachment_id );
-
-                foreach ( $selectedSizes as $sizeKey => $size ) {
-                    $image                 = clone $originalImage;
-                    $destThumbnailBasePath = $this->getDestThumbnailBasePath( $image, $size );
+                $selected_sizes = $this->get_selected_sizes( $attachment_id );
+                $new_sizes      = [];
+                foreach ( $selected_sizes as $size_key => $size_data ) {
+                    $image               = clone $original_image_object;
+                    $dest_thumbnail_path = $this->get_dest_thumbnail_path( $image, $size_data );
 
                     /*
                      Resize to a given size while preserving the aspect-ratio.
                      */
 
-                    $image->resize( $size[ 'width' ], $size[ 'height' ], function (
+                    $image->resize( $size_data[ 'width' ], $size_data[ 'height' ], function (
                         $constraint
                     ) {
                         $constraint->aspectRatio();
@@ -235,61 +423,61 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
                      Create a canvas that will hold the image.
                     */
                     $canvas = $this->manager->canvas(
-                        $size[ 'width' ],
-                        $size[ 'height' ],
-                        $this->getCanvasColor() );
+                        $size_data[ 'width' ],
+                        $size_data[ 'height' ],
+                        $this->get_canvas_color() );
 
                     /*
                     Add the image to the canvas.
                     */
                     $canvas->insert( $image, 'center' );
 
-
                     /*
                      * Clean up old thumbnails.
                      */
-                    $this->deleteOldThumbnail( $metadata, $sizeKey );
+                    $this->delete_old_thumbnail( $metadata, $size_key );
 
-                    $newSize = [
-                        'width'  => $size[ 'width' ],
-                        'height' => $size[ 'height' ]
+                    $new_size = [
+                        'width'  => $size_data[ 'width' ],
+                        'height' => $size_data[ 'height' ]
                     ];
 
                     /*
                      * Maybe convert to JPG.
                      */
                     if ( $this->can_convert_to_jpg( $image ) ) {
-                        $jpgCanvas            = clone $canvas;
-                        $jpgThumbnailDestPath = Helpers::replaceFileExtension( $destThumbnailBasePath, 'jpg' );
-                        $jpgCanvas->save( $jpgThumbnailDestPath, $this->getQuality() );
+                        $jpg_image_object   = clone $canvas;
+                        $jpg_thumbnail_path = Helpers::replace_file_extension( $dest_thumbnail_path, 'jpg' );
+                        $jpg_image_object->save( $jpg_thumbnail_path, $this->getQuality() );
 
-                        $newSize = array_merge( $newSize, [
-                            'file'      => $jpgCanvas->basename,
-                            'mime-type' => $jpgCanvas->mime()
+                        $new_size = array_merge( $new_size, [
+                            'file'      => $jpg_image_object->basename,
+                            'mime-type' => $jpg_image_object->mime()
                         ] );
 
                     } else {
-                        $canvas->save( $destThumbnailBasePath );
-                        $newSize = array_merge( $newSize, [
+                        $canvas->save( apply_filters( 'wp_sir_thumbnail_save_path', $dest_thumbnail_path, $size_key,
+                            $attachment_id ) );
+                        $new_size = array_merge( $new_size, [
                             'file'      => $canvas->basename,
                             'mime-type' => $canvas->mime()
                         ] );
 
                     }
 
-                    $newSizes[ $sizeKey ] = $newSize;
+                    $new_sizes[ $size_key ] = $new_size;
 
                     /* block-p */
 /* #block-p */
                 }
 
-                $metadata[ 'sizes' ] = array_merge( $metadata[ 'sizes' ], $newSizes );
-                update_post_meta( $attachment_id, '_attachment_resized', current_time( 'mysql' ) );
+                $metadata[ 'sizes' ] = array_merge( $metadata[ 'sizes' ], $new_sizes );
 
                 /* block-f */
                 wp_sir_update_quota( $attachment_id );
                 /* #block-f */
-                @wp_cache_flush();
+
+                $this->clear_cache_later();
 
                 return $metadata;
             } catch ( Exception $e ) {
@@ -299,20 +487,83 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
             }
         }
 
-
         /**
-         * Check if current post typed is allowed.
-         * Note: Experimental
-         *
-         * @param $attachmentId
-         *
-         * @return bool
+         * Force scaled image to speed thumbnails regeneration.
          */
-        function is_current_post_type_allowed( $attachmentId )
+        function force_scaled_original_image( $original_path, $attachment_id )
         {
-            $postType = apply_filters( 'wp_sir_resize_post_type', 'product', $attachmentId );
+            // TODO: check if regenerate thumbnails request
 
-            return $this->is_attached_post_type( $attachmentId, $postType );
+            $regenerate_thumbnails_plugin = false;
+
+            if ( ! $regenerate_thumbnails_plugin ) {
+                return $original_path;
+            }
+
+            $scaled_path = get_attached_file( $attachment_id );
+
+            if ( ! is_readable( $scaled_path ) ) {
+                return $original_path;
+            }
+
+            return $scaled_path;
+        }
+
+        function clear_cache_later()
+        {
+            if ( ! apply_filters( 'wp_sir_clear_cache', false ) ) {
+                return;
+            }
+            set_transient( 'wp_sir_clear_cache', 1, MONTH_IN_SECONDS );
+        }
+
+        function maybe_clear_cache()
+        {
+            try {
+                if ( ! apply_filters( 'wp_sir_clear_cache', false ) ) {
+                    return;
+                }
+
+                if ( ! get_transient( 'wp_sir_clear_cache' ) ) {
+                    return;
+                }
+
+                // WP Rocket.
+                if ( function_exists( 'rocket_clean_domain' ) ) {
+                    rocket_clean_domain();
+                }
+
+                // W3 Total Cache.
+                if ( function_exists( 'w3tc_flush_all' ) ) {
+                    w3tc_flush_all();
+                }
+                // WP Optimize
+                if ( function_exists( 'wpo_cache_flush' ) ) {
+                    wpo_cache_flush();
+                }
+
+                // LiteSpeed Cache.
+                if ( class_exists( '\LiteSpeed_Cache_Purge' )
+                     && method_exists( '\LiteSpeed_Cache_Purge', 'purge_all' )
+                     && is_callable( [ '\LiteSpeed_Cache_Purge', 'purge_all' ] )
+                ) {
+                    \LiteSpeed_Cache_Purge::purge_all();
+                }
+
+                // WP Fastest Cache.
+                if ( class_exists( '\WpFastestCache' )
+                     && method_exists( '\WpFastestCache', 'deleteCache' )
+                     && is_callable( [ '\WpFastestCache', 'deleteCache' ] )
+                ) {
+                    ( new \WpFastestCache() )->deleteCache();
+                }
+
+                wp_cache_flush();
+
+                delete_transient( 'wp_sir_clear_cache' );
+
+            } catch ( Exception $e ) {
+            }
         }
 
         /**
@@ -324,7 +575,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          */
         function can_convert_to_jpg( $image )
         {
-            return $this->isConvertToJPGEnabled() && ! Helpers::isJPG( $image->extension );
+            return $this->is_jpg_conversion_enabled() && ! Helpers::isJPG( $image->extension );
         }
 
         /**
@@ -343,7 +594,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          *
          * @return array
          */
-        function getSelectedSizes( $attachmentId )
+        function get_selected_sizes( $attachmentId )
         {
             $sizesKeys = apply_filters(
                 'wp_sir_sizes',
@@ -352,6 +603,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
             );
 
             $sizes = [];
+
             foreach ( $sizesKeys as $sizeKey ) {
                 $sizes[ $sizeKey ] = wp_sir_get_size_dimensions( $sizeKey );
             };
@@ -363,7 +615,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          * Return canvas color.
          * @return string|null
          */
-        function getCanvasColor()
+        function get_canvas_color()
         {
             return sanitize_hex_color( wp_sir_get_settings()[ 'bg_color' ] ) ?: null;
         }
@@ -378,7 +630,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          *
          * @return array
          */
-        function set_srcset( $metadata, $imageArr, $imageSrc, $attachmentId )
+        function set_srcset_for_webp( $metadata, $imageArr, $imageSrc, $attachmentId )
         {
             try {
 
@@ -423,7 +675,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          *
          * @return string
          */
-        function getDestThumbnailBasePath( $image, $size, $extension = null )
+        function get_dest_thumbnail_path( $image, $size, $extension = null )
         {
             $dirname = dirname( $image->basePath() );
 
@@ -447,16 +699,21 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          * @return void
          *
          */
-        function deleteOldThumbnail( $metadata, $size_key )
+        function delete_old_thumbnail( $metadata, $size_key )
         {
             if ( ! isset( $metadata[ 'sizes' ][ $size_key ] ) ) {
                 return;
             }
 
-            $upload_dir = wp_sir_get_upload_dir();
-            $sub_dir    = dirname( $metadata[ 'file' ] );
+            $sub_dir = dirname( $metadata[ 'file' ] );
 
-            $image_path = $upload_dir . '/' . $sub_dir . '/' . $metadata[ 'sizes' ][ $size_key ][ 'file' ];
+            $image_path = implode( DIRECTORY_SEPARATOR,
+                [
+                    wp_get_upload_dir()[ 'basedir' ],
+                    $sub_dir,
+                    $metadata[ 'sizes' ][ $size_key ][ 'file' ]
+                ] );
+
 
             if ( file_exists( $image_path ) ) {
                 @unlink( $image_path );
@@ -466,7 +723,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
         /**
          * @return bool
          */
-        public function isConvertToJPGEnabled()
+        public function is_jpg_conversion_enabled()
         {
             return wp_sir_get_settings()[ 'jpg_convert' ];
         }
@@ -477,53 +734,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          *
          * @return bool
          */
-        public function is_attached_post_type( $attachment_id, $post_type = null )
-        {
-            if ( empty( $post_type ) ) {
-                return true;
-            }
 
-            $post_type = (array)$post_type;
-
-            $referer = wp_get_referer();
-
-            if ( ! $referer ) {
-                return false;
-            }
-
-            foreach ( $post_type as $item ) {
-                if ( false !== strpos( $referer, 'post_type=' . $item ) ) {
-                    return true;
-                }
-            }
-
-
-            $url = wp_parse_url( $referer );
-
-            $defaults = [
-                'path'  => '',
-                'query' => '',
-            ];
-
-            $url = wp_parse_args( $url, $defaults );
-
-            if ( false !== strpos( $url[ 'path' ], 'post.php' ) ) {
-
-                if ( empty( $url[ 'query' ] ) ) {
-                    return false;
-                }
-                /**
-                 * @var array $params
-                 */
-                wp_parse_args( wp_parse_str( $url[ 'query' ], $params ), [
-                    'post' => -1,
-                ] );
-
-                return in_array( get_post_type( $params[ 'post' ] ), $post_type );
-            }
-
-            return wp_sir_is_attached_to( $attachment_id, $post_type );
-        }
 
         /**
          * Returns true if the resize functionality is enabled.
@@ -587,11 +798,14 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
             }
 
             if ( 'full' === $size ) {
-                $origin_file       = pathinfo( $metadata[ 'file' ] );
+                $origin_file = pathinfo( $metadata[ 'file' ] );
+
                 $webPImageBasePath = wp_sir_get_upload_dir(
                     "{$origin_file['dirname']}/{$origin_file['filename']}.webp"
                 );
-                $this->maybeCreateWebPImage(
+
+                $this->maybe_create_webp_image(
+                    $attachment_id,
                     $webPImageBasePath,
                     wp_sir_get_upload_dir( $metadata[ 'file' ] )
                 );
@@ -611,7 +825,8 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
 
                 // Expected WebP thumbnail basename.
                 $webPImageBasePath = wp_sir_get_upload_dir( "$attachment_dir/$filename.webp" );
-                $this->maybeCreateWebPImage(
+                $this->maybe_create_webp_image(
+                    $attachment_id,
                     $webPImageBasePath,
                     wp_sir_get_upload_dir(
                         "$attachment_dir/{$metadata['sizes'][$size]['file']}"
@@ -632,35 +847,48 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
         /**
          * Determine whether to load WebP images.
          *
-         * @param int $attachmentId
+         * @param int $attachment_id
          *
          * @return bool
          */
-        public function can_load_webp( $attachmentId )
+        public function can_load_webp( $attachment_id )
         {
-            $can_load_webp = wp_sir_get_settings()[ 'enable_webp' ]
-                             && wp_sir_is_webp_supported()
-                             && wp_sir_is_attached_to( $attachmentId,
-                    apply_filters( 'wp_sir_resize_post_type', 'product', $attachmentId ) )
-                             && ! is_admin();
+            return apply_filters( 'wp_sir_load_webp', $this->_can_load_webp( $attachment_id ) );
+        }
 
-            return apply_filters( 'wp_sir_load_webp', $can_load_webp );
+        function _can_load_webp( $attachment_id )
+        {
+
+            if ( wp_is_admin_screen() ) {
+                return false;
+            }
+
+            if ( ! wp_sir_get_settings()[ 'enable_webp' ] ) {
+                return false;
+            }
+
+            return wp_sir_is_webp_supported();
+
         }
 
         /**
          * Generate WebP format image if it doesn't exist.
          *
+         * @param int $attachment_id
          * @param string $webp_file
          * @param string $source_file
          *
          * @return void
          */
-        private function maybeCreateWebPImage( $webp_file, $source_file )
+        private function maybe_create_webp_image( $attachment_id, $webp_file, $source_file )
         {
             if ( is_readable( $webp_file ) || ! function_exists( 'imagewebp' ) ) {
                 return;
             }
             try {
+                if ( ! wp_sir_is_attached_to( $attachment_id ) ) {
+                    return;
+                }
                 @$image = $this->manager->make( $source_file );
                 @$image->save( $webp_file );
             } catch ( Exception $e ) {
@@ -673,7 +901,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          *
          * @param int $attachment_id
          */
-        public static function deleteWebPImages( $attachment_id )
+        public static function delete_webp_images( $attachment_id )
         {
             if ( ! wp_attachment_is_image( $attachment_id ) ) {
                 return;
@@ -700,7 +928,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          *
          * @return bool
          */
-        function isWebPEnabled()
+        function is_webp_enabled()
         {
             return wp_sir_get_settings()[ 'enable_webp' ] && function_exists( 'imagewebp' );
         }
@@ -710,7 +938,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          *
          * @return bool
          */
-        function isTrimEnabled()
+        function is_trim_enabled()
         {
             return wp_sir_get_settings()[ 'enable_trim' ];
         }
@@ -722,9 +950,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
          *
          * @return void
          */
-        function trimWhitespace( &$image )
+        function trim_whitespace( &$image )
         {
-            if ( ! $this->isTrimEnabled() ) {
+            if ( ! $this->is_trim_enabled() ) {
                 return;
             }
 
@@ -733,7 +961,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\ImageTool' ) ) :
                     apply_filters( 'wp_sir_trim_base', null ),
                     apply_filters( 'wp_sir_trim_away', null ),
                     apply_filters( 'wp_sir_trim_tolerance', 5 ),
-                    apply_filters( 'wp_sir_trim_feather', 0 )
+                    apply_filters( 'wp_sir_trim_feather', 3 )
                 );
             } catch ( Exception $e ) {
                 // Abort silently.

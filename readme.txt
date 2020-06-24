@@ -1,13 +1,13 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
-Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, resize images in WooCommerce, aspect ratio image, correct product image size, fit image, fit image size, fit image dimensions, insert watermark, remove image whitespace, remove picture empty space
+Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, aspect ratio image, correct product image size, fit image, fit image size, fit image dimensions, insert watermark, image white space, image empty space
 Requires at least: 4.0
 Tested up to: 5.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.4
-Stable tag: 1.3.7
+Stable tag: 1.3.9
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -42,16 +42,17 @@ Get faster chat and email support.
 
 ### Usage
 
-After installation, new images will be automatically resized and adjusted on upload.
+Once the plugin is installed, images newly uploaded will be automatically resized and adjusted.
+
+To change your settings, navigate to WooCommerce > Smart Image Resize.
 
 If you have already uploaded product images to Media Library, follow these steps to regenerate thumbnails:
 
 1. Install Regenerate Thumbnails plugin.
 2. Navigate to Tools > Regenerate Thumbnails.
 3. Uncheck Skip regenerating existing correctly sized thumbnails (faster) option.
-4. Finally, click on Regenerate Thumbnails for the N Featured Images Only button.
+4. Finally, click **Regenerate Thumbnails For All N Attachments** button.
 
-Optionally, you can change settings to fit your needs under WooCommerce > Smart Image Resize.
 
 To learn more, [check out the guide](https://sirplugin.com/guide.html?utm_source=wp&utm_medium=link&utm_campaign=lite_version).
 
@@ -60,21 +61,48 @@ To learn more, [check out the guide](https://sirplugin.com/guide.html?utm_source
 1. Upload `smart-image-resize` folder to the `/wp-content/plugins/` directory
 1. Activate the plugin through the 'Plugins' menu in WordPress
 
- _**Note**: Make sure PHP Fileinfo extension is enabled in you server._
+ _**Note:** Make sure PHP Fileinfo extension is enabled in you server._
 
  == Frequently Asked Questions ==
 
-= How can I regenerate thumbnails I already added to the media library? =
+ = Does the plugin automatically resize images on upload ? =
 
-To regenerate thumbnails:
-1. Install <a href="https://wordpress.org/plugins/regenerate-thumbnails/" target="_blank">Regenerate Thumbnails plugin</a>.
+Yes. Images uploaded through the product admin page are automatically adjusted and resized to match your settings.
+
+ = Why do newly uploaded images through Media Library ( under Media > Add New ) don't resize automatically? =
+
+Images uploaded under Media > Add New are skipped because they are not attached to any product yet (this allows to make sure only product-images are processed). The good news is you can change that and still resize them even if they are not attached, by adding this code snippet:
+
+`
+add_filter('wp_sir_process_media_library_upload', '__return_true');
+`
+
+_**Note:** In the next release, we'll be adding a visual option to control non-attached images resize on the fly, [take a look](https://ibb.co/jgxCzXD)_
+
+= How can I resize images I already added to the media library? =
+
+Follow these steps to resize existing images:
+
+1. Install [Regenerate Thumbnails plugin](https://wordpress.org/plugins/regenerate-thumbnails).
 2. Navigate to Tools > Regenerate Thumbnails.
 3. Uncheck **Skip regenerating existing correctly sized thumbnails (faster)**
-4. Finally, click on **Regenerate Thumbnails for the N Featured Images Only** button.
+4. Finally, click on **Regenerate Thumbnails For All N Attachments** button.
+
+_**Note:** If old images still showing, clear your browser cache._
+
+= Is the plugin compatible with WP CLI? =
+
+Yes. You can use the command `wp media regenerate` to regenerate thumbnails to match your settings.
 
 = I get an error when I upload an image =
 
-Make sure PHP extension `fileinfo` is enabled.
+Make sure PHP extension `fileinfo` is enabled on your server. 
+
+= How do I get support? =
+
+If you have trouble with the plugin, [create a ticket](https://wordpress.org/support/plugin/smart-image-resize/) on the support forum and we'll make sure to look into it. 
+
+If you are a pro user, [contact the support](https://sirplugin.com/contact.html) on the official plugin site.
 
 
 == Screenshots ==
@@ -86,9 +114,21 @@ Make sure PHP extension `fileinfo` is enabled.
 
 == Changelog ==
 
+= 1.3.9 =
+
+* Fix compatibility issue with Dokan vendor upload interface.
+* Performances improvement.
+
+= 1.3.8 =
+
+ * Added compatibility with WP 5.4
+ * Added support for WP Smush
+ * Stability improvement.
+
 = 1.3.7 =
 
  * Stability improvement.
+
 
 = 1.3.6 =
 
@@ -250,6 +290,6 @@ Improve stability
 
  == Upgrade Notice ==
  
-= 1.3.1 =
+  = 1.3.8 =
 
-* A new built-in tool to regenerate thumbnails.
+* Smart Image Resize is now fully compatible with WordPress 5.4

@@ -26,7 +26,7 @@ class Helpers
      *
      * @return string
      */
-    public static function replaceFileExtension($file, $extension = null)
+    public static function replace_file_extension($file, $extension = null)
     {
 
         $file            = strval($file);
@@ -37,5 +37,12 @@ class Helpers
         }
 
         return $strippedExtension . '.' . $extension;
+    }
+    /**
+     * Convert array to comman separated mysql placeholder.
+     * Exemple: {'foo', 'bar'} -> %s,%s
+     */
+    public static function array_sql_placeholder($values, $type = '%s'){
+        return implode( ',', array_fill( 0, count( $values ), $type ) );
     }
 }

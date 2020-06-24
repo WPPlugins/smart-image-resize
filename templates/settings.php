@@ -59,11 +59,7 @@ $activeTab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
                 </li>
                 <li>Uncheck <b>Skip regenerating existing correctly sized thumbnails (faster)</b> option.</b></li>
                 <li>Click on <b>Regenerate Thumbnails For All N Attachments</b> button.</li>
-
             </ol>
         </div>
-
-
     <?php endif; ?>
-
 </div>

@@ -48,7 +48,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             add_action( 'admin_init', [ $this, 'init_settings' ] );
 
             // Add settings help tab.
-            //add_action( 'contextual_help', [ $this, 'settings_help' ], 5, 3 );
+            add_action( 'load-woocommerce_smart-image-resize', [ $this, 'settings_help' ], 5, 3 );
 
             add_filter( 'plugin_action_links_' . WP_SIR_BASENAME, [
                 $this,
@@ -189,6 +189,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
          */
         public function add_admin_menu()
         {
+
             $parent_slug = 'woocommerce';
             $cap         = 'manage_woocommerce';
             if ( ! is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
@@ -196,7 +197,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 $cap         = 'manage_options';
             }
 
-            add_submenu_page(
+            $page_slug = add_submenu_page(
                 $parent_slug,
                 'Smart Image Resize',
                 'Smart Image Resize',
@@ -204,6 +205,8 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 WP_SIR_NAME,
                 [ $this, 'settings_page' ]
             );
+
+            add_action('load-' . $page_slug, [$this, 'add_settings_help']);
         }
 
         /**
@@ -213,6 +216,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
          */
         public function init_settings()
         {
+
             register_setting( WP_SIR_NAME, 'wp_sir_settings' );
 
             // General section.
@@ -428,7 +432,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             <p class="description" <?php echo wp_sir_is_quota_exceeded()
                 ? 'style="color:red"'
                 : ''; ?>><?php echo wp_sir_processed_quota(); ?> images of 150 processed. <a
-                        href="https://sirplugin.com/#pro">Upgrade to Pro</a> for unlimited images.
+                        href="https://sirplugin.com/#pro">Upgrade to PRO</a> for unlimited images.
             </p>
             <?php
             /* #block-f */
@@ -441,11 +445,10 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             include_once WP_SIR_DIR . 'templates/settings.php';
         }
 
-        function settings_help( $old_help, $screen_id, $screen )
+        function add_settings_help()
         {
-            if ( 'woocommerce_page_wp-smart-image-resize' != $screen_id ) {
-                return;
-            }
+            $screen = get_current_screen();
+          
             // Add one help tab
             $screen->add_help_tab( array(
                 'id'      => 'wp-sir-help-tab1',
@@ -466,13 +469,12 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             $help_sidebar = '<p><a href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=help_sidebar">Upgrade to PRO</a></p>' .
                             '<p><a href="https://wordpress.org/support/plugin/smart-image-resize/" target="_blank">Report an issue</a></p>';
             /* #block-f */
-            get_current_screen()->set_help_sidebar(
+            $screen->set_help_sidebar(
                 '<p><strong>' .
                 esc_html__( 'For more information:', WP_SIR_NAME ) .
                 '</strong></p>' . $help_sidebar
             );
 
-            return $old_help;
         }
     }
 endif;
