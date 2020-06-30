@@ -6,8 +6,8 @@ Requires at least: 4.0
 Tested up to: 5.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
-Requires PHP: 5.4
-Stable tag: 1.3.9
+Requires PHP: 5.6
+Stable tag: 1.4.0
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -18,13 +18,15 @@ Make WooCommerce product images the same size and uniform without cropping. No m
 - Zero-configuration.
 - No more manual image editing and photo resizing.
 
+
 ### Lite Features
 
 - Resize up to 150 images.
 - Remove unwanted whitespace around image.
-- Set a custom background color of the emerging area.
+- Set a custom background color of the excess space.
 - Compress thumbnails for faster page load.
-- Select which sizes to regenerate.
+- Take control of regenerated thumbnails by selecting only used ones.
+- Choose which images to resize.
 
 ### Pro Features
 
@@ -42,7 +44,7 @@ Get faster chat and email support.
 
 ### Usage
 
-Once the plugin is installed, images newly uploaded will be automatically resized and adjusted.
+Once the plugin is installed, images newly uploaded will be automatically adjusted and resized.
 
 To change your settings, navigate to WooCommerce > Smart Image Resize.
 
@@ -53,8 +55,9 @@ If you have already uploaded product images to Media Library, follow these steps
 3. Uncheck Skip regenerating existing correctly sized thumbnails (faster) option.
 4. Finally, click **Regenerate Thumbnails For All N Attachments** button.
 
+_**IMPORTANT!** Purge cache if old images still showing.
 
-To learn more, [check out the guide](https://sirplugin.com/guide.html?utm_source=wp&utm_medium=link&utm_campaign=lite_version).
+To learn more, [check out the documentation](https://sirplugin.com/guide.html?utm_source=wp&utm_medium=link&utm_campaign=lite_version).
 
 == Installation ==
 
@@ -67,17 +70,7 @@ To learn more, [check out the guide](https://sirplugin.com/guide.html?utm_source
 
  = Does the plugin automatically resize images on upload ? =
 
-Yes. Images uploaded through the product admin page are automatically adjusted and resized to match your settings.
-
- = Why do newly uploaded images through Media Library ( under Media > Add New ) don't resize automatically? =
-
-Images uploaded under Media > Add New are skipped because they are not attached to any product yet (this allows to make sure only product-images are processed). The good news is you can change that and still resize them even if they are not attached, by adding this code snippet:
-
-`
-add_filter('wp_sir_process_media_library_upload', '__return_true');
-`
-
-_**Note:** In the next release, we'll be adding a visual option to control non-attached images resize on the fly, [take a look](https://ibb.co/jgxCzXD)_
+Yes. 
 
 = How can I resize images I already added to the media library? =
 
@@ -88,11 +81,15 @@ Follow these steps to resize existing images:
 3. Uncheck **Skip regenerating existing correctly sized thumbnails (faster)**
 4. Finally, click on **Regenerate Thumbnails For All N Attachments** button.
 
-_**Note:** If old images still showing, clear your browser cache._
+_**IMPORTANT!** Purge cache if old images still showing.
 
 = Is the plugin compatible with WP CLI? =
 
 Yes. You can use the command `wp media regenerate` to regenerate thumbnails to match your settings.
+
+= Is the plugin compatible with Dokan Multivendor? =
+
+Yes.
 
 = I get an error when I upload an image =
 
@@ -113,6 +110,20 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.4.0 =
+
+* Added support for category images.
+* Ability to decide whether to resize an image being uploaded directly from the Media Library uploader.
+* Support for WooCommerce Rest API
+* Developers can use the boolean parameter `_processable_image` to upload requests to automatically process images.
+* Added filter `wp_sir_maybe_upscale` to prevent small images upscale.
+* Process image attachment with valid parent ID.
+* Fixed a tiny bug with compression only works for converted PNG-to-JPG images.
+* Fixed an issue with srcset attribute caused non-adjusted images to load.
+* Fixed an issue with trimmed images stretched when zoomed on the product page. 
+* Improved support for bulk-import products.
+* Improved processing performances with Imagick.
 
 = 1.3.9 =
 
@@ -290,6 +301,6 @@ Improve stability
 
  == Upgrade Notice ==
  
-  = 1.3.8 =
+  = 1.4.0 =
 
-* Smart Image Resize is now fully compatible with WordPress 5.4
+* This update adds new important changes to make image resizing much easier. Recommanded for all users.
