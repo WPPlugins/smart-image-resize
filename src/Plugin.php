@@ -126,7 +126,15 @@ if (! class_exists('\WP_Smart_Image_Resize\Plugin')) :
             if( ! is_admin() ){
                 return false;
             }
+            
+            require_once(ABSPATH . 'wp-admin/includes/screen.php');
+
+            if( ! function_exists('get_current_screen')){
+                return false;
+            }
+            
             $screen = get_current_screen();
+
             if (! $screen || ! is_object($screen)) {
                 return false;
             }

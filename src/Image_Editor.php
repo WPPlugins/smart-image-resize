@@ -117,9 +117,6 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
                 $size[ 'height' ] = $size[ 'width' ];
             }
 
-            $size['width'] = 768;
-            $size['height'] = 768;
-
             return $size;
         }
 
@@ -424,6 +421,11 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
                              ->filter( new Webpify_Filter( $webpFullPath ) )
                              ->destroy();
                     }
+
+                    if( ! file_exists( $webpFullPath) ){
+                        return $image;
+                    }
+
                     $sizeData = $imageMeta->getSizeData( $size, true );
 
                     return [
@@ -449,6 +451,10 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
                 return false;
             }
 
+            if( ! Env::supports_webp() ){
+                return false;
+            }
+            
             if ( ! Request::is_front_end() ) {
                 return false;
             }

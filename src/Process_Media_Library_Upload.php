@@ -13,6 +13,13 @@ class Process_Media_Library_Upload
 
     static function is_media_screen()
     {
+
+        require_once(ABSPATH . 'wp-admin/includes/screen.php');
+        
+        if( ! function_exists('get_current_screen') ){
+            return false;
+        }
+
         $screen = get_current_screen();
 
         return $screen

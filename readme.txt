@@ -1,13 +1,13 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
-Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, aspect ratio image, correct product image size, fit image, fit image size, fit image dimensions, insert watermark, image white space, image empty space
+Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, aspect ratio image, unwanted image size, fit image, fit image size, fit image dimensions, insert watermark, image white space, image empty space
 Requires at least: 4.0
-Tested up to: 5.4
+Tested up to: 5.5
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -55,7 +55,7 @@ If you have already uploaded product images to Media Library, follow these steps
 3. Uncheck Skip regenerating existing correctly sized thumbnails (faster) option.
 4. Finally, click **Regenerate Thumbnails For All N Attachments** button.
 
-_**IMPORTANT!** Purge cache if old images still showing.
+**IMPORTANT!** Make sure you purge cache if old images still showing.
 
 To learn more, [check out the documentation](https://sirplugin.com/guide.html?utm_source=wp&utm_medium=link&utm_campaign=lite_version).
 
@@ -68,7 +68,7 @@ To learn more, [check out the documentation](https://sirplugin.com/guide.html?ut
 
  == Frequently Asked Questions ==
 
- = Does the plugin automatically resize images on upload ? =
+ = Does the plugin automatically resize images on upload? =
 
 Yes. 
 
@@ -81,7 +81,7 @@ Follow these steps to resize existing images:
 3. Uncheck **Skip regenerating existing correctly sized thumbnails (faster)**
 4. Finally, click on **Regenerate Thumbnails For All N Attachments** button.
 
-_**IMPORTANT!** Purge cache if old images still showing.
+**IMPORTANT!** Make sure you purge cache if old images still showing.
 
 = Is the plugin compatible with WP CLI? =
 
@@ -110,6 +110,17 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.4.2 =
+
+* [Fixed] an issue with WebP images used in Open Graph image (og:image).
+* Stability improvement
+
+= 1.4.1 =
+
+* Fixed a bug with WebP not installed on server.
+* Fixed an issue with front-end Media Library.
+
 
 = 1.4.0 =
 

@@ -419,15 +419,14 @@ if ( ! function_exists( 'wp_sir_is_processable' ) ) {
             return false;
         }
 
-        return dokan_is_seller_enabled( get_current_user_id() );
-    }
+        if( function_exists( 'dokan_is_seller_enabled') ){
 
-    if ( ! function_exists( 'dokan_is_seller_enabled' ) ) {
-        function dokan_is_seller_enabled( $user_id )
-        {
-            return get_user_meta( $user_id, 'dokan_enable_selling', true ) === 'yes';
+            return dokan_is_seller_enabled( get_current_user_id() );
         }
+
+        return get_user_meta( get_current_user_id(), 'dokan_enable_selling', true ) === 'yes';
     }
+   
 
     /**
      * Determine whether image is uploaded through media libray.
@@ -440,12 +439,18 @@ if ( ! function_exists( 'wp_sir_is_processable' ) ) {
 
         // Upload request?
         if ( wp_sir_is_attachment_upload() ) {
-            
+
             // Through HTML uploader?
-            if ( function_exists( 'get_current_screen' ) && ( $screen = get_current_screen() )
-                 && $screen->id === 'media' ) {
-                return true;
+            require_once(ABSPATH . 'wp-admin/includes/screen.php');
+
+            if(function_exists( 'get_current_screen' )){
+                $screen = get_current_screen();
+                
+                if($screen && is_object($screen) && $screen->id === 'media' ){
+                    return true;
+                }
             }
+           
 
             // Or through default uploader.
             return Helper::is_referer( '/media-new.php' );

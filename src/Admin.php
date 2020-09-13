@@ -100,6 +100,10 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
         function admin_footer_text()
         {
             $screen = get_current_screen();
+
+            if( ! function_exists('get_current_screen') ){
+                return;
+            }
             if ( $screen->id === 'woocommerce_page_wp-smart-image-resize' ) { ?>
                 <?php
                 /* __BEGIN_LITE__ */
@@ -491,6 +495,11 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
 
         function add_settings_help()
         {
+
+            if( ! function_exists('get_current_screen') ){
+                return;
+            }
+            
             $screen = get_current_screen();
 
             // Add one help tab
