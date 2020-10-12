@@ -7,7 +7,7 @@ Tested up to: 5.5
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.4.1
+Stable tag: 1.4.2.3
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -110,6 +110,20 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.4.2.3 =
+
+* Turned off cache busting by default.
+
+= 1.4.2.2 =
+
+* Fixed WebP images not loading in some non-woocommerce pages.
+
+= 1.4.2.1 =
+
+* Fixed trimming issue for some image profiles (Imagick).
+* Added an option to specify trimmed image border.
+
 
 = 1.4.2 =
 

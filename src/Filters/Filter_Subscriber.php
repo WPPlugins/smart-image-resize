@@ -14,6 +14,7 @@ class Filter_Subscriber
         Calculate_Srcset::class,
         Image_Source::class,
         Background_Thumbnails_Regeneration::class,
+        Generated_Sizes::class
     ];
 
     /**
@@ -21,9 +22,10 @@ class Filter_Subscriber
      */
     public function subscribe()
     {
-        if (! (bool) wp_sir_get_settings()['enable']) {
+        if (! wp_sir_get_settings()['enable']) {
             return;
         }
+        
         require_once path_join(__DIR__, 'Base_Filter.php');
         foreach ($this->filters as $class) {
             $class_name = Helper::get_class_short_name($class);

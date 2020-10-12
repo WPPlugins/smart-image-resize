@@ -3,6 +3,7 @@
 namespace WP_Smart_Image_Resize;
 
 use Exception;
+use WP_Smart_Image_Resize\Exceptions\Invalid_Image_Meta_Exception;
 
 class Image_Meta
 {
@@ -16,19 +17,16 @@ class Image_Meta
      */
     protected $id;
 
+
     /**
-     * Set this to true if the given image metadata array is correct.
-     *
-     * @var bool $isValid
+     * Save a bakup of the initial instance.
      */
-    public $isValid = false;
-
-
     public $backup = null;
 
     public function __construct( $id, $data = [] )
     {
         $this->id = $id;
+
         $this->setData( $data );
     }
 
@@ -36,6 +34,8 @@ class Image_Meta
      * Set image's metadata.
      *
      * @param array $data
+     *
+     * @throws
      */
     public function setData( $data )
     {
@@ -44,14 +44,15 @@ class Image_Meta
             $data = wp_get_attachment_metadata( $this->id );
         }
 
-        if ( ! $this->validate( $data ) ) {
-            return;
+        if ( ! $this->isValid( $data ) ) {
+            throw new Invalid_Image_Meta_Exception();
         }
 
         $defaults = [
             '_trimmed_width'  => '',
             '_trimmed_height' => '',
             '_mime-type'      => '',
+            'sizes'           => []
         ];
 
         $this->data = wp_parse_args( $data, $defaults );
@@ -67,6 +68,9 @@ class Image_Meta
 
     }
 
+    /**
+     * Set trim dimensions
+     */
     private function checkTrimmedDimensions()
     {
         if ( ! empty( $this->data[ '_trimmed_width' ] )
@@ -78,16 +82,21 @@ class Image_Meta
             return;
         }
 
-        // At this time, only original webp image get trimmed.
-        $webpPath = $this->getOriginalFullPath( 'webp' );
-
-        if ( ! is_readable( $webpPath ) ) {
-            return;
-        }
 
         try {
 
-            $image = ( new Image_Manager() )->make( $webpPath );
+            // At this time, only original webp image get trimmed.
+            $webpPath = $this->getOriginalFullPath( 'webp' );
+
+            if ( ! is_readable( $webpPath ) ) {
+                return;
+            }
+
+            wp_raise_memory_limit( 'image' );
+            $image = ( new Image_Manager( [
+                'width'  => $this->data[ 'width' ],
+                'height' => $this->data[ 'height' ]
+            ] ) )->make( $webpPath );
 
             $this->data[ '_trimmed_width' ]  = $image->getWidth();
             $this->data[ '_trimmed_height' ] = $image->getHeight();
@@ -125,15 +134,13 @@ class Image_Meta
      *
      * @return bool
      */
-    public function validate( $data )
+    public function isValid( $data )
     {
 
-       $this->isValid = ! is_wp_error( $data )
-                                && wp_attachment_is_image( $this->id )
-                                && is_array( $data ) && ! empty( $data )
-                                && isset( $data[ 'file' ] ) && ! empty( $data[ 'file' ] )
-                                && ! empty( $data[ 'sizes' ] ) && is_array( $data[ 'sizes' ] );
-    return  $this->isValid;
+        return ! is_wp_error( $data ) &&
+               wp_attachment_is_image( $this->id ) &&
+               is_array( $data ) && ! empty( $data ) &&
+               isset( $data[ 'file' ] ) && ! empty( $data[ 'file' ] );
     }
 
     /**
@@ -184,7 +191,8 @@ class Image_Meta
     public function getSizeFullPath( $sizeName, $extension = false )
     {
         $sizeData = $this->getSizeData( $sizeName );
-        if (empty( $sizeData ) ) {
+
+        if ( empty( $sizeData ) ) {
             return false;
         }
 
@@ -206,23 +214,25 @@ class Image_Meta
                && ! empty( $this->data[ 'sizes' ][ $sizeName ] );
     }
 
-    public function setBackup(){
+    public function setBackup()
+    {
         $this->backup = clone $this;
     }
 
-    public function getBackup(){
+    public function getBackup()
+    {
         return $this->backup;
     }
 
     public function getSizeData( $sizeName = false, $trimmed = false )
     {
-        if( ! $this->hasSize($sizeName) ){
+        if ( ! $this->hasSize( $sizeName ) ) {
             return false;
         }
 
         $sizeData = $this->data[ 'sizes' ][ $sizeName ];
 
-        if( empty($sizeData) ){
+        if ( empty( $sizeData ) ) {
             return false;
         }
 
@@ -274,11 +284,16 @@ class Image_Meta
                 PATHINFO_FILENAME ) . '.' . $extension;
     }
 
-    public function getSizes( $keysOnly = false )
+    public function getSizes( $namesOnly = false )
     {
-        return $keysOnly
+        return $namesOnly
             ? array_keys( $this->data[ 'sizes' ] )
             : $this->data[ 'sizes' ];
+    }
+
+    public function getSizeNames()
+    {
+        return $this->getSizes( true );
     }
 
     public function clearSizes()
@@ -324,10 +339,10 @@ class Image_Meta
 
     /**
      * Find size by the given size file.
-     * 
+     *
      * @param array $compareSizeData
-     * 
-     * @return array
+     *
+     * @return string
      */
     public function findSizeByFile( $compareSizeData )
     {
@@ -344,5 +359,14 @@ class Image_Meta
         return array_shift( $sizes );
 
     }
-   
+
+    public function markSizesRegenerated()
+    {
+        $processedAt = time();
+        $this->setMetaItem( '_processed_at', $processedAt );
+        $this->setMetaItem( '_processed_by', WP_SIR_VERSION );
+        update_post_meta( $this->id, '_processed_at', $processedAt );
+        update_post_meta( $this->id, '_processed_by', WP_SIR_VERSION );
+    }
+
 }

@@ -2,11 +2,12 @@
 
 namespace WP_Smart_Image_Resize\Image_Filters;
 
+use WP_Smart_Image_Resize\Utilities\File;
 use Intervention\Image\Filters\FilterInterface;
 use Intervention\Image\Image;
 use Exception;
 
-class Webpify_Filter implements FilterInterface
+class CreateWebP_Filter implements FilterInterface
 {
 
     /**
@@ -28,8 +29,10 @@ class Webpify_Filter implements FilterInterface
         }
 
         try {
-            $imageCopy = clone $image;
-            $imageCopy->save( $this->path )->destroy();
+            File::delete( $this->path );
+
+            $_image = clone $image;
+            $_image->save( $this->path )->destroy();
         } catch ( Exception $e ) {
         }
 

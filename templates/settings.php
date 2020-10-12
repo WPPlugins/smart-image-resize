@@ -15,11 +15,7 @@ $activeTab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
 
 ?>
 <div class="wrap">
-    <?php /* __BEGIN_PRO__ */
-/* __END_PRO__ */ ?>
-    <?php /* __BEGIN_LITE__ */ ?>
     <h1>Smart Image Resize for WooCommerce</h1>
-    <?php /* __END_LITE__ */ ?>
     <h2 class="nav-tab-wrapper">
         <a href="?page=wp-smart-image-resize&tab=general"
            class="nav-tab <?php echo $activeTab === 'general' ? 'nav-tab-active' : '' ?>">Settings</a>
@@ -30,35 +26,40 @@ $activeTab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
 
     <?php if ( $activeTab === 'general' ): ?>
 
-  <div class="wpsirSettingsContainer">
-  <div>
-      <!-- <ul class="wpsirSubtabNav">
-          <li class="active"><a href="?page=wp-smart-image-resize&tab=general">General</a></li>
-          <li><a href="?page=wp-smart-image-resize&tab=general&subtab=misc">Misc</a></li>
-      </ul> -->
-  <form method="post" action="options.php">
-            <?php
-            settings_fields( WP_SIR_NAME );
-            do_settings_sections( WP_SIR_NAME );
-            submit_button();
-            ?>
-        </form>
-  </div>
-        <div>
-    <div class="wpsirInfoBox" >
-<h3>Resources</h3>
-<ul>
-<li><a target="_blank" href="https://sirplugin.com"><i aria-hidden="true" class="dashicons dashicons-external"></i> Website</a></li>
-<li><a target="_blank" href="https://sirplugin.com/guide.html"><i aria-hidden="true" class="dashicons dashicons-external"></i> Documentation</a></li>
-<li><a target="_blank" href="https://sirplugin.com/contact.html"><i aria-hidden="true" class="dashicons dashicons-external"></i> Support</a></li>
+        <div class="wpsirSettingsContainer">
+            <div>
+                <form method="post" action="options.php">
+                    <?php
+                    settings_fields( WP_SIR_NAME );
+                    do_settings_sections( WP_SIR_NAME );
+                    submit_button();
+                    ?>
+                </form>
+            </div>
+            <div>
+                <div class="wpsirInfoBox">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a target="_blank" href="https://sirplugin.com"><i aria-hidden="true"
+                                                                               class="dashicons dashicons-external"></i>
+                                Website</a></li>
+                        <li><a target="_blank" href="https://sirplugin.com/guide.html"><i aria-hidden="true"
+                                                                                          class="dashicons dashicons-external"></i>
+                                Documentation</a></li>
+                        <li><a target="_blank" href="https://sirplugin.com/contact.html"><i aria-hidden="true"
+                                                                                            class="dashicons dashicons-external"></i>
+                                Support</a></li>
 
-<?php /* __BEGIN_LITE__ */ ?>
-<li><a target="_blank" href="https://sirplugin.com#pro"><i aria-hidden="true" class="dashicons dashicons-external"></i> Upgrade to PRO</a></li>
-<?php /* __END_LITE__ */ ?>
-</ul>
-</div>
-    </div>
-  </div>
+                        <?php
+                        
+                        ?>
+                        <li><a target="_blank" href="https://sirplugin.com#pro"><i aria-hidden="true"
+                                                                                   class="dashicons dashicons-external"></i>
+                                Upgrade to PRO</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
 
     <?php else: ?>
         <div class="wp-sir-regenerate-thumbnails" style="padding:10px">
@@ -73,23 +74,16 @@ $activeTab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
                 <?php endif; ?>
                 <li>Navigate to
                     <?php if ( wp_sir_regen_thumb_active() ): ?>
-                    <a href="<?php echo admin_url() ?>tools.php?page=regenerate-thumbnails">Tools > Regenerate
-                        Thumbnails</a>.
-            <?php else: ?>
-                Tools > Regenerate Thumbnails.
-            <?php endif; ?>
+                        <a href="<?php echo admin_url() ?>tools.php?page=regenerate-thumbnails">Tools > Regenerate
+                            Thumbnails</a>.
+                    <?php else: ?>
+                        Tools > Regenerate Thumbnails.
+                    <?php endif; ?>
                 </li>
                 <li>Uncheck <b>Skip regenerating existing correctly sized thumbnails (faster)</b> option.</b></li>
                 <li>Click on <b>Regenerate Thumbnails For All N Attachments</b> button.</li>
             </ol>
         </div>
     <?php endif; ?>
-  
+
 </div>
-
-
-
-<?php 
-
-do_action('wp_sir_license_form');
-?>

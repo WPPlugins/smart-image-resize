@@ -43,10 +43,10 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             add_action( 'admin_notices', [ $this, 'fileinfo_not_enabled' ] );
             add_action( 'admin_notices', [ $this, 'phpversion_not_supported' ] );
 
-            /* __BEGIN_LITE__ */
+            
             add_action( 'admin_notices', [ $this, 'quota_exceeding_soon' ] );
             add_action( 'admin_notices', [ $this, 'quota_exceeded_notice' ] );
-            /* __END_LITE__ */
+            
             // Initialise settings form.
             add_action( 'admin_init', [ $this, 'init_settings' ] );
 
@@ -101,21 +101,19 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
         {
             $screen = get_current_screen();
 
-            if( ! function_exists('get_current_screen') ){
+            if ( ! function_exists( 'get_current_screen' ) ) {
                 return;
             }
             if ( $screen->id === 'woocommerce_page_wp-smart-image-resize' ) { ?>
                 <?php
-                /* __BEGIN_LITE__ */
+                
                 ?>
                 Please leave us a <a href="https://wordpress.org/support/plugin/smart-image-resize/reviews/">★★★★★
                     rating</a>. We appreciate your support!
                 <?php
-                /* __END_LITE__ */
+                
                 ?>
                 <?php
-                /* __BEGIN_PRO__ */
-/* __END_PRO__ */
                 ?>
             <?php }
         }
@@ -126,10 +124,10 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             $settings_url    = admin_url( 'admin.php?page=wp-smart-image-resize' );
             $settings_anchor = '<a href="' . $settings_url . '">' . __( 'Settings' ) . '</a>';
             array_unshift( $links, $settings_anchor );
-            /* __BEGIN_LITE__ */
+            
             $links[] = '<a href="https://sirplugin.com/?utm_source=plugin&utm_medium=installed_plugins&utm_campaign=go_pro" target="_blank" style="font-weight:bold;color:#38b2ac">Go Pro</a>';
 
-            /* __END_LITE__ */
+            
 
             return $links;
         }
@@ -244,6 +242,18 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 null,
                 WP_SIR_NAME
             );
+            add_settings_section(
+                'wp_sir_settings_advanced',
+                __( 'Advanced', WP_SIR_NAME ),
+                null,
+                WP_SIR_NAME
+            );
+            add_settings_section(
+                'wp_sir_settings_advanced',
+                __( 'Advanced', WP_SIR_NAME ),
+                null,
+                WP_SIR_NAME
+            );
 
             // Register `Enable/Disable` plugin resize field.
             add_settings_field(
@@ -267,7 +277,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 __( 'Sizes', WP_SIR_NAME ),
                 [ $this, 'settings_field_sizes' ],
                 WP_SIR_NAME,
-                'wp_sir_settings_general'
+                'wp_sir_settings_advanced'
             );
 
             // Register `Enable WebP format` field.
@@ -324,7 +334,12 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 <input type="checkbox"
                        name="wp_sir_settings[enable_trim]" <?php checked( $settings[ 'enable_trim' ], 1 ); ?>
                        id="wp-sir-enable-trim" class="wp-sir-as-toggle" value="1"/>
-            </label>
+                       </label>
+                       <span class="hidden" id="wp-sir-trim-feather-wrap">
+          Border size (px) <span class="woocommerce-help-tip"></span> <input type="number" name="wp_sir_settings[trim_feather]" style="width:70px" value="<?php echo $settings['trim_feather'] ?>">
+          <span style="font-size:12px;color:#666" class="description">(This will leave a untouched "border" around image while trimming).</span>
+        </span>
+           
             <p class="description">
                 <?php _e( 'Remove unwanted whitespace around image.', 'wp-smart-image-resize' ); ?>
             </p>
@@ -336,23 +351,24 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             $settings = \wp_sir_get_settings();
 
             ?>
-           <div>
-           <label for="wp-sir-processable-images-product" style="display: flex; align-items: center; margin-bottom: 10px">
-                <input type="checkbox"
-                       name="wp_sir_settings[processable_images][post_types][]" <?php
-                echo  in_array( 'product',
-                    $settings[ 'processable_images' ][ 'post_types' ], true )  ? 'checked' : '';
-                ?>
-                       id="wp-sir-processable-images-product" class="wp-sir-as-toggle" value="product"
-                       /> <span style="display:inline-block">Product images</span>
-            </label>
-            <label for="wp-sir-processable-images-product-cat" style="display: flex; align-items: center">
-                <input type="checkbox"
-                       name="wp_sir_settings[processable_images][taxonomies][]" <?php   echo  in_array( 'product_cat',
-                    $settings[ 'processable_images' ][ 'taxonomies' ], true )  ? 'checked' : ''; ?>
-                       id="wp-sir-processable-images-product-cat" class="wp-sir-as-toggle" value="product_cat"
-                       /> <span style="display:inline-block">Category images</span>
-            </label></div>
+            <div>
+                <label for="wp-sir-processable-images-product"
+                       style="display: flex; align-items: center; margin-bottom: 10px">
+                    <input type="checkbox"
+                           name="wp_sir_settings[processable_images][post_types][]" <?php
+                    echo in_array( 'product',
+                        $settings[ 'processable_images' ][ 'post_types' ], true ) ? 'checked' : '';
+                    ?>
+                           id="wp-sir-processable-images-product" class="wp-sir-as-toggle" value="product"
+                    /> <span style="display:inline-block">Product images</span>
+                </label>
+                <label for="wp-sir-processable-images-product-cat" style="display: flex; align-items: center">
+                    <input type="checkbox"
+                           name="wp_sir_settings[processable_images][taxonomies][]" <?php echo in_array( 'product_cat',
+                        $settings[ 'processable_images' ][ 'taxonomies' ], true ) ? 'checked' : ''; ?>
+                           id="wp-sir-processable-images-product-cat" class="wp-sir-as-toggle" value="product_cat"
+                    /> <span style="display:inline-block">Category images</span>
+                </label></div>
             <p class="description">
                 <?php _e( 'Select which images to resize.', 'wp-smart-image-resize' ); ?>
             </p>
@@ -366,19 +382,19 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 <input type="checkbox"
                        name="wp_sir_settings[jpg_convert]" <?php checked( $settings[ 'jpg_convert' ], 1 ); ?>
                        id="wp-sir-jpg-convert" class="wp-sir-as-toggle" <?php
-                /* __BEGIN_LITE__ */
+                
                 ?> disabled <?php
-                /* __END_LITE__ */
+                
                 ?> value="1"/>
                 <?php
-                /* __BEGIN_LITE__ */
+                
                 ?>
                 <a href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=jpg_convert"><?php _e(
                         'Upgrade to PRO',
                         WP_SIR_NAME
                     ); ?></a>
                 <?php
-                /* __END_LITE__ */
+                
                 ?>
             </label>
             <p class="description">
@@ -397,32 +413,30 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 <input type="checkbox"
                        name="wp_sir_settings[enable_webp]" <?php checked( $settings[ 'enable_webp' ], 1 ); ?>
                        id="wp-sir-enable-webp" class="wp-sir-as-toggle" <?php
-                /* __BEGIN_LITE__ */
+                
                 ?> disabled <?php
-                /* __END_LITE__ */
+                
                 ?> value="1"/>
                 <?php
-                /* __BEGIN_LITE__ */
+                
                 ?>
                 <a href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=enabled_webp"><?php _e(
                         'Upgrade to PRO',
                         WP_SIR_NAME
                     ); ?></a>
                 <?php
-                /* __END_LITE__ */
+                
                 ?>
 
             </label>
             <p class="description">
                 <?php _e(
-                    "WebP reduces image file size by up to 90% comparing to PNG images without losing quality.<br>Fall back to legacy formats for browsers that can't display WebP images.",
+                    "WebP reduces image file size by up to 90% comparing to PNG images without losing quality. Fallback to standard formats for browsers that can't display WebP images.",
                     WP_SIR_NAME
                 ); ?>
             </p>
             <?php
 
-            /* __BEGIN_PRO__ */
-/* __END_PRO__ */
             ?>
             <?php
         }
@@ -440,9 +454,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
 
         function settings_field_sizes()
         {
-            $settings = \wp_sir_get_settings();  ?>
+            $settings = \wp_sir_get_settings( 'view' ); ?>
             <select multiple="multiple" id="wpSirResizeSizes" name="wp_sir_settings[sizes][]">
-                <?php foreach ( wp_sir_get_additional_sizes() as $key => $size ) :
+                <?php foreach ( wp_sir_get_additional_sizes( 'view' ) as $key => $size ) :
                     ?>
                     <option value="<?php echo $key; ?>" <?php echo in_array(
                         $key,
@@ -454,7 +468,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             </select>
             <p class="description">
                 <?php _e(
-                    "Select which thumbnails sizes to generate.",
+                    "Thumbnails to generate.",
                     WP_SIR_NAME
                 ); ?>
             </p>
@@ -481,9 +495,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                        id="wp-sir-enable" value="1" <?php checked( $settings[ 'enable' ], 1 ); ?> />
             </label>
             <?php
-            /* __BEGIN_LITE__ */
-           Quota::show_quota_status();
-            /* __END_LITE__ */
+            
+            Quota::show_quota_status();
+            
             ?>
             <?php
         }
@@ -496,10 +510,10 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
         function add_settings_help()
         {
 
-            if( ! function_exists('get_current_screen') ){
+            if ( ! function_exists( 'get_current_screen' ) ) {
                 return;
             }
-            
+
             $screen = get_current_screen();
 
             // Add one help tab
@@ -516,13 +530,11 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                     '<p><strong>Enable WebP format:</strong> WebP is the rockstart of image formats. Using WebP can dramatically reduce image file size without losing the quality of the image. WebP is widely supported by all modern browsers, otherwise, it fall backs automatically to standard image.</p>'
             ) );
 
-            /* __BEGIN_PRO__ */
-/* __END_PRO__ */
 
-            /* __BEGIN_LITE__ */
+            
             $help_sidebar = '<p><a href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=help_sidebar">Upgrade to PRO</a></p>' .
                             '<p><a href="https://wordpress.org/support/plugin/smart-image-resize/" target="_blank">Report an issue</a></p>';
-            /* __END_LITE__ */
+            
             $screen->set_help_sidebar(
                 '<p><strong>' .
                 esc_html__( 'For more information:', WP_SIR_NAME ) .

@@ -2,6 +2,7 @@
 
 namespace WP_Smart_Image_Resize\Events;
 
+use WP_Smart_Image_Resize\Exceptions\Invalid_Image_Meta_Exception;
 use WP_Smart_Image_Resize\Image_Meta;
 
 class Image_Deleted extends Base_Event
@@ -20,18 +21,16 @@ class Image_Deleted extends Base_Event
      */
     public function delete_webp_images( $attachmentId )
     {
-        if ( ! wp_attachment_is_image( $attachmentId ) ) {
-            return;
-        }
+        try{
+            $imageMeta = new Image_Meta( $attachmentId );
+           
+            foreach ( $imageMeta->getSizeNames() as $sizeName ) {
+                wp_delete_file( $imageMeta->getSizeFullPath( $sizeName, 'webp' ) );
+            }
 
-        $imageMeta = new Image_Meta( $attachmentId );
+        }catch(Invalid_Image_Meta_Exception $e){
 
-        if ( ! $imageMeta->isValid ) {
-            return;
         }
-
-        foreach ( $imageMeta->getSizes( true ) as $sizeName ) {
-            wp_delete_file( $imageMeta->getSizeFullPath( $sizeName, 'webp' ) );
-        }
+      
     }
 }

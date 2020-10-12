@@ -31,6 +31,11 @@ class Request
             return true;
         }
 
+        if(is_feed()){
+            return false;
+        
+        }
+
         return ! is_admin();
     }
 }
