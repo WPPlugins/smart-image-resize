@@ -3,6 +3,7 @@
 namespace WP_Smart_Image_Resize;
 
 use Exception;
+use WP_Smart_Image_Resize\Exceptions\Invalid_Image_Meta_Exception;
 use WP_Smart_Image_Resize\Image_Filters\Thumbnail_Filter;
 use WP_Smart_Image_Resize\Image_Filters\Trim_Filter;
 use WP_Smart_Image_Resize\Image_Filters\CreateWebP_Filter;
@@ -237,7 +238,11 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
 
                 return $imageMeta->toArray();
 
-            } catch ( Exception $e ) {
+            }
+            catch ( Invalid_Image_Meta_Exception $e ) {
+                return $metadata;
+            }
+            catch ( Exception $e ) {
                 wp_send_json_error( [
                     'message' => "Smart Image Resize: {$e->getMessage()}",
                 ] );
