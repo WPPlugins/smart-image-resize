@@ -225,7 +225,11 @@ if ( ! function_exists( 'wp_sir_is_processable' ) ) {
      *
      * @return bool
      */
-    function wp_sir_is_processable( $attachment_id )
+
+     function wp_sir_is_processable( $attachment_id ){
+         return apply_filters( 'wp_sir_is_attached_to', _wp_sir_is_processable( $attachment_id ), $attachment_id );
+     }
+    function _wp_sir_is_processable( $attachment_id )
     {
         global $wpdb;
 
@@ -234,24 +238,27 @@ if ( ! function_exists( 'wp_sir_is_processable' ) ) {
         // whether the given image is processable, using `_processed_at`
         // would be enough.
         if ( get_post_meta( $attachment_id, '_processed_at', true ) ) {
-            return apply_filters( 'wp_sir_is_attached_to', true, $attachment_id );
+            return true;
+        }
+
+        // Maybe a WC product import request.
+        if( doing_action( 'wp_ajax_woocommerce_do_ajax_product_import' ) ){
+            return true;
         }
 
         $attachment = get_post( $attachment_id );
-
-        // Invalid attachment, skip.
         if ( empty( $attachment ) || is_wp_error( $attachment ) ) {
-            return apply_filters( 'wp_sir_is_attached_to', false, $attachment_id );
+            return false;
         }
 
         // Get processable post type.
-
         $processable_post_types = wp_sir_get_processable_post_types();
 
         // Process images with `post_parent`.
-        if ( $attachment->post_parent && in_array( get_post_type( $attachment->post_parent ), $processable_post_types,
+        if ( $attachment->post_parent 
+                && in_array( get_post_type( $attachment->post_parent ), $processable_post_types,
                 true ) ) {
-            return apply_filters( 'wp_sir_is_attached_to', true, $attachment_id );
+            return true;
         }
 
         // Find images attached using `_thumbnail_id` or `_product_image_gallery`
@@ -262,27 +269,20 @@ if ( ! function_exists( 'wp_sir_is_processable' ) ) {
                 ON p.ID = pm.post_id
                 WHERE pm.meta_key IN ('_thumbnail_id','_product_image_gallery')
                 AND FIND_IN_SET(%d, pm.meta_value)
-                AND p.post_type IN($post_type_placeholder)";
+                AND p.post_type IN ($post_type_placeholder)";
 
-        $post_ids = $wpdb->get_col( $wpdb->prepare( $sql,
-            array_merge( [ $attachment_id ], $processable_post_types ) ) );
+        $post_ids = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( [ $attachment_id ], $processable_post_types ) ) );
+            
         $post_ids = array_unique( array_filter( $post_ids ) );
 
-        // Check whether if given image is attached to processable post types.
-        $processable_post_image = count( $post_ids ) > 0;
-
-        if ( $processable_post_image ) {
-            return apply_filters( 'wp_sir_is_attached_to', true, $attachment_id );
+        // Check whether the given image is attached to processable post types.
+        if ( ! empty( $post_ids ) ) {
+            return true;
         }
 
-        // Check whether if given image is attached to processable taxonomies.
-        $processable_term_image = wp_sir_is_term_image( $attachment_id );
+        // Finally, Check whether the given image is attached to processable taxonomies.
+        return wp_sir_is_term_image( $attachment_id );
 
-        if ( $processable_term_image ) {
-            return apply_filters( 'wp_sir_is_attached_to', true, $attachment_id );
-        }
-
-        return apply_filters( 'wp_sir_is_attached_to', false, $attachment_id );
     }
 
     /*

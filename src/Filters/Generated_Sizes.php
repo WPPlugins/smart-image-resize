@@ -38,7 +38,7 @@ class Generated_Sizes extends Base_Filter
         try {
 
             $image_meta = new Image_Meta( $image_id, $metadata );
-
+            
             $isProcessable = $this->isProcessable( $image_id, $image_meta );
 
             // Since this filter is applied multiple times

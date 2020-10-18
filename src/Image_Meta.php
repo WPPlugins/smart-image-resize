@@ -136,7 +136,6 @@ class Image_Meta
      */
     public function isValid( $data )
     {
-
         return ! is_wp_error( $data ) &&
                wp_attachment_is_image( $this->id ) &&
                is_array( $data ) && ! empty( $data ) &&

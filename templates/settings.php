@@ -49,7 +49,6 @@ $activeTab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
                         <li><a target="_blank" href="https://sirplugin.com/contact.html"><i aria-hidden="true"
                                                                                             class="dashicons dashicons-external"></i>
                                 Support</a></li>
-
                         <li><a target="_blank" href="https://sirplugin.com#pro"><i aria-hidden="true"
                                                                                    class="dashicons dashicons-external"></i>
                                 Upgrade to PRO</a></li>
