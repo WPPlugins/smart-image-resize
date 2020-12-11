@@ -4,6 +4,7 @@ namespace WP_Smart_Image_Resize;
 
 use Exception;
 use WP_Smart_Image_Resize\Exceptions\Invalid_Image_Meta_Exception;
+use WP_Smart_Image_Resize\Utilities\File;
 
 class Image_Meta
 {
@@ -94,8 +95,7 @@ class Image_Meta
 
             wp_raise_memory_limit( 'image' );
             $image = ( new Image_Manager( [
-                'width'  => $this->data[ 'width' ],
-                'height' => $this->data[ 'height' ]
+                $this->data[ 'width' ], $this->data[ 'height' ]
             ] ) )->make( $webpPath );
 
             $this->data[ '_trimmed_width' ]  = $image->getWidth();
@@ -164,7 +164,7 @@ class Image_Meta
         }
 
         return path_join( $uploadsDir,
-            trailingslashit( $this->getRelativeDirectory() ) . pathinfo( $this->data[ 'file' ],
+            trailingslashit( $this->getRelativeDirectory() ) . File::mb_pathinfo( $this->data[ 'file' ],
                 PATHINFO_FILENAME ) . '.' . $extension );
 
     }
@@ -203,7 +203,7 @@ class Image_Meta
         }
 
         return path_join( $uploadsDir,
-            trailingslashit( $this->getRelativeDirectory() ) . pathinfo( $sizeData[ 'file' ],
+            trailingslashit( $this->getRelativeDirectory() ) . File::mb_pathinfo( $sizeData[ 'file' ],
                 PATHINFO_FILENAME ) . '.' . $extension );
     }
 
@@ -260,8 +260,7 @@ class Image_Meta
             return $uploadsUrl . '/' . $this->data[ 'file' ];
         }
 
-        return $uploadsUrl . '/' . trailingslashit( $this->getRelativeDirectory() ) . pathinfo( $this->data[ 'file' ],
-                PATHINFO_FILENAME ) . '.' . $extension;
+        return $uploadsUrl . '/' . trailingslashit( $this->getRelativeDirectory() ) . File::mb_pathinfo( $this->data[ 'file' ],PATHINFO_FILENAME) . '.' . $extension;
     }
 
     public function getSizeUrl( $sizeName, $extension = false )
@@ -279,7 +278,7 @@ class Image_Meta
             return $baseUrl . $sizeData[ 'file' ];
         }
 
-        return $baseUrl . pathinfo( $sizeData[ 'file' ],
+        return $baseUrl . File::mb_pathinfo( $sizeData[ 'file' ],
                 PATHINFO_FILENAME ) . '.' . $extension;
     }
 

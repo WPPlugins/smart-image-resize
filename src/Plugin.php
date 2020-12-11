@@ -166,7 +166,6 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
             require_once WP_SIR_DIR . 'src/Utilities/Request.php';
             require_once WP_SIR_DIR . 'src/Utilities/Env.php';
             require_once WP_SIR_DIR . 'src/Utilities/File.php';
-            require_once WP_SIR_DIR . 'src/File_Helper.php';
             require_once WP_SIR_DIR . 'src/functions.php';
             require_once WP_SIR_DIR . 'src/Image_Meta.php';
             require_once WP_SIR_DIR . 'src/Processable_Trait.php';

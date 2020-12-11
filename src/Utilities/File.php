@@ -17,4 +17,24 @@ class File
         }
     }
 
+   
+    public static function mb_pathinfo($path, $options = null)
+    {
+        $locale = setlocale(LC_ALL, 0);
+
+        setlocale(LC_ALL,'en_US.UTF-8');
+
+       if( is_null( $options ) ){
+           $info = pathinfo($path);
+       }
+       else{
+           $info = pathinfo($path, $options);
+       }
+
+        setlocale(LC_ALL, $locale);
+
+       return $info;
+
+    }
+
 }

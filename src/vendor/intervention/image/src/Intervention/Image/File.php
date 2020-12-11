@@ -1,7 +1,7 @@
 <?php
 
 namespace Intervention\Image;
-
+use WP_Smart_Image_Resize\Utilities\File as File_Utility;
 class File
 {
     /**
@@ -46,7 +46,7 @@ class File
      */
     public function setFileInfoFromPath($path)
     {
-        $info = pathinfo($path);
+        $info = File_Utility::mb_pathinfo($path);
         $this->dirname = array_key_exists('dirname', $info) ? $info['dirname'] : null;
         $this->basename = array_key_exists('basename', $info) ? $info['basename'] : null;
         $this->extension = array_key_exists('extension', $info) ? $info['extension'] : null;

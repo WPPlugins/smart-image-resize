@@ -3,11 +3,11 @@ Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
 Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, aspect ratio image, unwanted image size, fit image, fit image size, fit image dimensions, insert watermark, image white space, image empty space
 Requires at least: 4.0
-Tested up to: 5.5
+Tested up to: 5.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.4.2.6
+Stable tag: 1.4.3
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -110,6 +110,13 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.4.3 =
+* Fixed a minor issue with JPG images quality when compression is set to 0%.
+* Stability improvement.
+
+= 1.4.2.7 =
+* Fixed an issue with UTF-8 encoded file names.
 
 = 1.4.2.6 =
 

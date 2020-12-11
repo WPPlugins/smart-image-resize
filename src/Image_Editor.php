@@ -208,7 +208,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
 
                     File::delete( $thumbPath );
 
-                    $quality = ! empty( $settings[ 'jpg_quality' ] ) ? 100 - absint( $settings[ 'jpg_quality' ] ) : 82;
+                    $quality = 100 - intval( $settings[ 'jpg_quality' ] );
 
                     $quality = apply_filters( 'jpeg_quality', $quality, 'image_resize' );
 
@@ -281,7 +281,8 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
                     File::delete( $imageDirPath . $file );
 
                     // Delete old WebP images if present.
-                    $webp = $imageDirPath . pathinfo( $file, PATHINFO_FILENAME ) . '.webp';
+                    
+                    $webp = $imageDirPath . File::mb_pathinfo( $file, PATHINFO_FILENAME ) . '.webp';
                     File::delete( $imageDirPath . $webp );
                 }
             }
@@ -331,7 +332,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
             $sizeName,
             $imageId
         ) {
-            $sourceInfo = pathinfo( $sourcePath );
+            $sourceInfo = File::mb_pathinfo( $sourcePath );
 
             if ( wp_sir_get_settings()[ 'jpg_convert' ]
                  && ! in_array( $sourceInfo[ 'extension' ], [ 'jpg', 'jpeg' ] ) ) {
