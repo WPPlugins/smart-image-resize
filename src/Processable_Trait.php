@@ -41,6 +41,7 @@ trait Processable_Trait
         if ( isset( $rest_params[ '_processable_image' ] ) ) {
             return filter_var( $rest_params[ '_processable_image' ], FILTER_VALIDATE_BOOLEAN );
         }
+
         // Process if post type featured image/gallery image is being uploaded.
         // This includes WC REST API requests as well.
         if ( wp_sir_is_post_image_upload( $image_id ) ) {
@@ -51,7 +52,6 @@ trait Processable_Trait
         if ( wp_sir_is_term_image_upload() ) {
             return true;
         }
-
         // Maybe process images uploaded through Media Library.
         if ( wp_sir_is_media_library_upload() ) {
             return true;

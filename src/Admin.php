@@ -46,6 +46,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             
             add_action( 'admin_notices', [ $this, 'quota_exceeding_soon' ] );
             add_action( 'admin_notices', [ $this, 'quota_exceeded_notice' ] );
+
             
             // Initialise settings form.
             add_action( 'admin_init', [ $this, 'init_settings' ] );
@@ -105,16 +106,11 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 return;
             }
             if ( $screen->id === 'woocommerce_page_wp-smart-image-resize' ) { ?>
-                <?php
                 
-                ?>
                 Please leave us a <a href="https://wordpress.org/support/plugin/smart-image-resize/reviews/">★★★★★
                     rating</a>. We appreciate your support!
-                <?php
                 
-                ?>
-                <?php
-                ?>
+                
             <?php }
         }
 
@@ -123,7 +119,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
 
             $settings_url    = admin_url( 'admin.php?page=wp-smart-image-resize' );
             $settings_anchor = '<a href="' . $settings_url . '">' . __( 'Settings' ) . '</a>';
-            array_unshift( $links, $settings_anchor );
+            array_unshift( $links, $settings_anchor);
+
+
             
             $links[] = '<a href="https://sirplugin.com/?utm_source=plugin&utm_medium=installed_plugins&utm_campaign=go_pro" target="_blank" style="font-weight:bold;color:#38b2ac">Go Pro</a>';
 
@@ -243,8 +241,8 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 WP_SIR_NAME
             );
             add_settings_section(
-                'wp_sir_settings_advanced',
-                __( 'Advanced', WP_SIR_NAME ),
+                'wp_sir_settings_optimization',
+                __( 'Optimization', WP_SIR_NAME ),
                 null,
                 WP_SIR_NAME
             );
@@ -255,10 +253,17 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 WP_SIR_NAME
             );
 
+            add_settings_section(
+                'wp_sir_settings_advanced',
+                __( 'Advanced', WP_SIR_NAME ),
+                null,
+                WP_SIR_NAME
+            );
+
             // Register `Enable/Disable` plugin resize field.
             add_settings_field(
                 'wp_sir_settings_enable',
-                __( 'Enable ', WP_SIR_NAME ),
+                __( 'Enable Resizing', WP_SIR_NAME ),
                 [ $this, 'settings_field_enable' ],
                 WP_SIR_NAME,
                 'wp_sir_settings_general'
@@ -283,7 +288,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             // Register `Enable WebP format` field.
             add_settings_field(
                 'wp_sir_settings_enable_trim',
-                __( 'Trim whitespace', WP_SIR_NAME ),
+                __( 'Trim Whitespace', WP_SIR_NAME ),
                 [ $this, 'settings_field_enable_trim' ],
                 WP_SIR_NAME,
                 'wp_sir_settings_general'
@@ -304,25 +309,25 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 __( 'Image Compression', WP_SIR_NAME ),
                 [ $this, 'settings_field_image_quality' ],
                 WP_SIR_NAME,
-                'wp_sir_settings_general'
+                'wp_sir_settings_optimization'
             );
 
             // Register `Convert to JPG format` field.
             add_settings_field(
                 'wp_sir_settings_jpg_convert',
-                __( 'Convert to JPG format', WP_SIR_NAME ),
+                __( 'Convert PNGs to JPEGs', WP_SIR_NAME ),
                 [ $this, 'settings_field_jpg_convert' ],
                 WP_SIR_NAME,
-                'wp_sir_settings_general'
+                'wp_sir_settings_optimization'
             );
 
             // Register `Enable WebP format` field.
             add_settings_field(
                 'wp_sir_settings_enable_webp',
-                __( 'Enable WebP format', WP_SIR_NAME ),
+                __( 'Enable WebP', WP_SIR_NAME ),
                 [ $this, 'settings_field_enable_webp' ],
                 WP_SIR_NAME,
-                'wp_sir_settings_general'
+                'wp_sir_settings_optimization'
             );
 
         }
@@ -334,15 +339,16 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 <input type="checkbox"
                        name="wp_sir_settings[enable_trim]" <?php checked( $settings[ 'enable_trim' ], 1 ); ?>
                        id="wp-sir-enable-trim" class="wp-sir-as-toggle" value="1"/>
-                       </label>
-                       <span class="hidden" id="wp-sir-trim-feather-wrap">
-          Border size (px) <span class="woocommerce-help-tip"></span> <input type="number" name="wp_sir_settings[trim_feather]" style="width:70px" value="<?php echo $settings['trim_feather'] ?>">
-          <span style="font-size:12px;color:#666" class="description">(This will leave a untouched "border" around image while trimming).</span>
-        </span>
-           
+            </label>
             <p class="description">
                 <?php _e( 'Remove unwanted whitespace around image.', 'wp-smart-image-resize' ); ?>
             </p>
+            <div class="hidden" id="wp-sir-trim-feather-wrap" style="margin-top:10px">
+                Border Size (px) <input type="number" name="wp_sir_settings[trim_feather]" style="width:70px" value="<?php echo $settings['trim_feather'] ?>">
+                <p class="description">This will leave a untouched "border" around image while trimming.</p>
+            </div>
+
+
             <?php
         }
 
@@ -381,25 +387,17 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             <label for="wp-sir-jpg-convert">
                 <input type="checkbox"
                        name="wp_sir_settings[jpg_convert]" <?php checked( $settings[ 'jpg_convert' ], 1 ); ?>
-                       id="wp-sir-jpg-convert" class="wp-sir-as-toggle" <?php
+                       id="wp-sir-jpg-convert" class="wp-sir-as-toggle"  disabled  value="1"/>
                 
-                ?> disabled <?php
-                
-                ?> value="1"/>
-                <?php
-                
-                ?>
                 <a href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=jpg_convert"><?php _e(
                         'Upgrade to PRO',
                         WP_SIR_NAME
                     ); ?></a>
-                <?php
                 
-                ?>
             </label>
             <p class="description">
                 <?php _e(
-                    "Converting images to JPG format is highly recommended to boost page load time.",
+                    "Converting PNG images to JPG is highly recommended to boost page load time.",
                     WP_SIR_NAME
                 ); ?>
             </p>
@@ -412,32 +410,22 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             <label for="wp-sir-enable-webp">
                 <input type="checkbox"
                        name="wp_sir_settings[enable_webp]" <?php checked( $settings[ 'enable_webp' ], 1 ); ?>
-                       id="wp-sir-enable-webp" class="wp-sir-as-toggle" <?php
+                       id="wp-sir-enable-webp" class="wp-sir-as-toggle"  disabled  value="1"/>
                 
-                ?> disabled <?php
-                
-                ?> value="1"/>
-                <?php
-                
-                ?>
                 <a href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=enabled_webp"><?php _e(
                         'Upgrade to PRO',
                         WP_SIR_NAME
                     ); ?></a>
-                <?php
                 
-                ?>
 
             </label>
             <p class="description">
                 <?php _e(
-                    "WebP reduces image file size by up to 90% comparing to PNG images without losing quality. Fallback to standard formats for browsers that can't display WebP images.",
+                    "WebP reduces image file size by up to 90% comparing to PNG images without losing quality.<br>NOTE: The plugin will gracefully fall back on JPEGs and PNGs for browsers that cannot display WebP images.",
                     WP_SIR_NAME
                 ); ?>
             </p>
-            <?php
-
-            ?>
+            
             <?php
         }
 
@@ -467,13 +455,18 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 <?php endforeach; ?>
             </select>
             <p class="description">
-                <?php _e(
-                    "Thumbnails to generate.",
-                    WP_SIR_NAME
-                ); ?>
+                Thumbnail images to generate.
+                <br>
+                <?php
+                if(wp_sir_is_woocommerce_activated()): ?>
+                    Default: woocommerce_single, woocommerce_thumbnail, woocommerce_gallery_thumbnail
+                <?php endif;?>
+
             </p>
             <?php
         }
+
+
 
         public function settings_field_bg_color( $args )
         {
@@ -526,14 +519,14 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                     '<p><strong>Background Color:</strong> set the color of the emerging (empty) area of the generated thumbnail. Leave it empty for transparent background.</p>' .
                     '<p><strong>Image Compression:</strong> Compress images to reduce image file size to improve  page load time.</p>' .
                     '<p><strong>Trim whitespace:</strong> Remove unwanted whitespace around image to make all images look uniform.</p>' .
-                    '<p><strong>Convert to JPG format:</strong> If transparent images aren\'t required, it\'s recommanded to convert images to JPG to boost page load speed.</p>' .
-                    '<p><strong>Enable WebP format:</strong> WebP is the rockstart of image formats. Using WebP can dramatically reduce image file size without losing the quality of the image. WebP is widely supported by all modern browsers, otherwise, it fall backs automatically to standard image.</p>'
+                    '<p><strong>Convert PNGs to JPEGs:</strong> If transparent images aren\'t required, it\'s recommanded to convert images to JPG to boost page load speed.</p>' .
+                    '<p><strong>Enable WebP:</strong> WebP is the rockstart of image formats. Using WebP can dramatically reduce image file size without losing the quality of the image. WebP is widely supported by all modern browsers, otherwise, it fall backs automatically to standard image.</p>'
             ) );
 
 
             
             $help_sidebar = '<p><a href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=help_sidebar">Upgrade to PRO</a></p>' .
-                            '<p><a href="https://wordpress.org/support/plugin/smart-image-resize/" target="_blank">Report an issue</a></p>';
+                '<p><a href="https://wordpress.org/support/plugin/smart-image-resize/" target="_blank">Report an issue</a></p>';
             
             $screen->set_help_sidebar(
                 '<p><strong>' .

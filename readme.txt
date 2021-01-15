@@ -4,10 +4,12 @@ Donate link: https://paypal.me/nlemsieh
 Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, aspect ratio image, unwanted image size, fit image, fit image size, fit image dimensions, insert watermark, image white space, image empty space
 Requires at least: 4.0
 Tested up to: 5.6
+WC requires at least: 3.0
+WC tested up to: 4.9
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.4.3
+Stable tag: 1.4.5
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -111,6 +113,16 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 
 == Changelog ==
 
+= 1.4.5 =
+
+* Added compatibility with WooCommerce 4.9.x
+* Stability improvement.
+
+= 1.4.4 =
+
+* Improved bulk-resizing using Regenerate Thumbnails plugin.
+* Stability improvement.
+
 = 1.4.3 =
 * Fixed a minor issue with JPG images quality when compression is set to 0%.
 * Stability improvement.
@@ -162,7 +174,7 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 * Process image attachment with valid parent ID.
 * Fixed a tiny bug with compression only works for converted PNG-to-JPG images.
 * Fixed an issue with srcset attribute caused non-adjusted images to load.
-* Fixed an issue with trimmed images stretched when zoomed on the product page. 
+* Fixed an issue with trimmed images stretched when zoomed on the product page.
 * Improved support for bulk-import products.
 * Improved processing performances with Imagick.
 
@@ -228,19 +240,19 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 
 = 1.2.0 =
 * Added Whitespace Trimming feature.
-* Various improvements. 
+* Various improvements.
 
 = 1.1.12 =
 
-* Fixed crash when Fileinfo extension is disabled. 
+* Fixed crash when Fileinfo extension is disabled.
 
 = 1.1.11 =
 
-* Added support for Jetpack. 
+* Added support for Jetpack.
 
 = 1.1.10 =
 
-* Fixed conflict with some plugins. 
+* Fixed conflict with some plugins.
 
 = 1.1.9 =
 
@@ -262,10 +274,10 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 * Force square image when height is set to auto.
 
 = 1.1.4 =
-* Fixed empty sizes list 
+* Fixed empty sizes list
 
 = 1.1.3 =
-* Fixed empty sizes list 
+* Fixed empty sizes list
 
 = 1.1.2 =
 
@@ -296,11 +308,11 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 
 = 1.0.10 =
 
-* The PHP Fileinfo extension is required. Now you can see notice when it isn't enabled. 
+* The PHP Fileinfo extension is required. Now you can see notice when it isn't enabled.
 
 = 1.0.9 =
 
-* Fixed bug that prevents upload of non-image files to the media library. 
+* Fixed bug that prevents upload of non-image files to the media library.
 
 = 1.0.8 =
 
@@ -341,7 +353,7 @@ Improve stability
 * Public Release
 
  == Upgrade Notice ==
- 
+
   = 1.4.0 =
 
 * This update adds new important changes to make image resizing much easier. Recommanded for all users.

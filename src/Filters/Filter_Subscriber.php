@@ -14,7 +14,8 @@ class Filter_Subscriber
         Calculate_Srcset::class,
         Image_Source::class,
         Background_Thumbnails_Regeneration::class,
-        Generated_Sizes::class
+        Generated_Sizes::class,
+        Filter_Processable_Regenerate_Thumbnails::class
     ];
 
     /**

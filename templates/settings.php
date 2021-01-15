@@ -11,20 +11,23 @@
  * @subpackage WP_Smart_Image_Resize/templates
  */
 
-$activeTab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
+$current_tab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
 
 ?>
 <div class="wrap">
+   
     <h1>Smart Image Resize for WooCommerce</h1>
+    
     <h2 class="nav-tab-wrapper">
         <a href="?page=wp-smart-image-resize&tab=general"
-           class="nav-tab <?php echo $activeTab === 'general' ? 'nav-tab-active' : '' ?>">Settings</a>
+           class="nav-tab <?php echo $current_tab === 'general' ? 'nav-tab-active' : '' ?>">Settings</a>
         <a href="?page=wp-smart-image-resize&tab=regenerate_thumbnails"
-           class="nav-tab <?php echo $activeTab === 'regenerate_thumbnails' ? 'nav-tab-active' : '' ?>">Regenerate
+           class="nav-tab <?php echo $current_tab === 'regenerate_thumbnails' ? 'nav-tab-active' : '' ?>">Regenerate
             Thumbnails</a>
+        
     </h2>
 
-    <?php if ( $activeTab === 'general' ): ?>
+    <?php if ( $current_tab === 'general' ): ?>
 
         <div class="wpsirSettingsContainer">
             <div>
@@ -50,20 +53,23 @@ $activeTab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
                                                                                             class="dashicons dashicons-external"></i>
                                 Support</a></li>
 
+                        
                         <li><a target="_blank" href="https://sirplugin.com#pro"><i aria-hidden="true"
                                                                                    class="dashicons dashicons-external"></i>
                                 Upgrade to PRO</a></li>
+                        
                     </ul>
                 </div>
             </div>
         </div>
 
-    <?php else: ?>
+    <?php endif;
+    if ( $current_tab === 'regenerate_thumbnails' ):
+        ?>
         <div class="wp-sir-regenerate-thumbnails" style="padding:10px">
-            <p style="margin-bottom:5px">Follow these steps to regenerate your shop thumbnails to match your
-                settings.</p>
+            <p style="margin-bottom:5px">Follow these steps to resize existing images to match your settings.</p>
             <ol>
-                <?php if ( ! wp_sir_regen_thumb_active() ): ?>
+                <?php if ( !wp_sir_regen_thumb_active() ): ?>
                     <li>Install <a
                                 href="<?php echo admin_url( 'plugin-install.php?s=Regenerate+Thumbnails&tab=search&type=term' ) ?>">Regenerate
                             Thumbnails plugin</a>.
@@ -71,16 +77,22 @@ $activeTab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
                 <?php endif; ?>
                 <li>Navigate to
                     <?php if ( wp_sir_regen_thumb_active() ): ?>
-                        <a href="<?php echo admin_url() ?>tools.php?page=regenerate-thumbnails">Tools > Regenerate
-                            Thumbnails</a>.
+                        <a href="<?php echo admin_url() ?>tools.php?page=regenerate-thumbnails">Tools → Regenerate
+                            Thumbnails</a>
                     <?php else: ?>
                         Tools > Regenerate Thumbnails.
                     <?php endif; ?>
                 </li>
-                <li>Uncheck <b>Skip regenerating existing correctly sized thumbnails (faster)</b> option.</b></li>
-                <li>Click on <b>Regenerate Thumbnails For All N Attachments</b> button.</li>
+                <li>Click the <b>Regenerate Thumbnails for All Attachments</b> button to start resizing</li>
             </ol>
+            <p>
+                <b>Note:</b> Make sure you purge cache if old images still showing up, including your browser, caching
+                plugin, and Cloudflare.
+            </p>
         </div>
     <?php endif; ?>
+    
 
 </div>
+
+

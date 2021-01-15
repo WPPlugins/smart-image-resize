@@ -191,8 +191,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
                 foreach ( $sizesToGenerate as $sizeName => $sizeData ) {
                     @set_time_limit( 0 );
 
-                    // Process only sizes with unique different dimensions to save resources.
+                    // Ignore duplicated sizes.
                     $sizeHash = $sizeData[ 'width' ] . '|' . $sizeData[ 'height' ];
+
                     if ( isset( $sameSizes[ $sizeHash ] ) ) {
                         $imageMeta->setSizeData( $sizeName, $imageMeta->getSizeData( $sameSizes[ $sizeHash ] ) );
                         continue;
@@ -202,7 +203,6 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
                     $preserveAspectRatio = filter_var( $settings[ 'preserve_aspect_ratio' ], FILTER_VALIDATE_BOOLEAN );
 
                     $thumb = $image->filter( new Thumbnail_Filter( $imageManager, $sizeData, $preserveAspectRatio ) );
-
 
                     $thumbPath = $this->generateThumbPath( $image->basePath(), $sizeData, $sizeName, $imageId );
 
@@ -230,6 +230,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
                 $image->destroy();
 
                 $imageMeta->markSizesRegenerated();
+
                 $this->deleteOrphanThumbnails( $metadata, $imageMeta->toArray() );
 
                 
@@ -270,7 +271,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
 
             foreach ( $oldFileNames as $file ) {
 
-                // Prevent accidently delete original image.
+                // Prevent accidently deleting original image.
                 if ( $file === basename( $oldMeta[ 'file' ] ) ) {
                     continue;
                 }
