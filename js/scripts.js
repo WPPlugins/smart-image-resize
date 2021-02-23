@@ -102,8 +102,10 @@
   $('#wp-sir-enable-trim').on('change', function () {
     if ($(this).is(':checked')) {
       $('#wp-sir-trim-feather-wrap').removeClass('hidden');
+      $('#wp-sir-trim-tolerance-wrap').removeClass('hidden');
     } else {
       $('#wp-sir-trim-feather-wrap').addClass('hidden');
+      $('#wp-sir-trim-tolerance-wrap').addClass('hidden');
     }
   }).change();
 })(jQuery);

@@ -231,7 +231,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
 
                 $imageMeta->markSizesRegenerated();
 
-                $this->deleteOrphanThumbnails( $metadata, $imageMeta->toArray() );
+                $this->deleteOrphanThumbnails($imageId, $metadata, $imageMeta->toArray() );
 
                 
                 Quota::consume( $imageId );
@@ -252,16 +252,37 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
             }
         }
 
-        private function deleteOrphanThumbnails( $oldMeta, $newMeta )
-        {
-            if ( empty( $oldMeta[ 'sizes' ] ) ) {
+        private function deleteOrphanThumbnails( $imageId, $oldMeta, $newMeta )
+        {   
+            // Old file names to delete.
+            $oldFileNames = [];
+
+            // Since we prevent WP from generating any additional size via 
+            // the filter `intermediate_image_sizes_advanced`, when a third-party triggers
+            // the plugin the `$oldMeta[sizes]` won't contains unselected sizes
+            // to manage this, we temporary store previously generated sizes
+            //  in the `_old_image_meta` via the filter `wp_update_attachment_metadata`
+            // to retreive them later here when running a clean up.
+            
+            $orphanMeta = get_post_meta($imageId, '_old_image_meta', true);
+            if( is_array( $orphanMeta ) && !empty( $orphanMeta ) && !empty( $orphanMeta['sizes'] )){
+                foreach($orphanMeta['sizes'] as $orphanSize){
+                    $oldFileNames[] = $orphanSize['file'];
+                }
+             }
+
+            if( !empty( $oldMeta[ 'sizes' ] ) ){
+                foreach($oldMeta['sizes'] as $oldSize){
+                    $oldFileNames[] = $oldSize['file'];
+                }
+            }
+        
+            $oldFileNames = array_unique($oldFileNames);
+
+            if( empty( $oldFileNames ) ){
                 return;
             }
-
-            $oldFileNames = array_map( function ( $size ) {
-                return $size[ 'file' ];
-            }, $oldMeta[ 'sizes' ] );
-
+            
             $newFileNames = array_map( function ( $size ) {
                 return $size[ 'file' ];
             }, $newMeta[ 'sizes' ] );
@@ -287,6 +308,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
                     File::delete( $imageDirPath . $webp );
                 }
             }
+
         }
 
         /**

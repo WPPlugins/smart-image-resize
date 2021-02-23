@@ -15,7 +15,7 @@ $current_tab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
 
 ?>
 <div class="wrap">
-   
+    
     <h1>Smart Image Resize for WooCommerce</h1>
     
     <h2 class="nav-tab-wrapper">
@@ -67,7 +67,7 @@ $current_tab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
     if ( $current_tab === 'regenerate_thumbnails' ):
         ?>
         <div class="wp-sir-regenerate-thumbnails" style="padding:10px">
-            <p style="margin-bottom:5px">Follow these steps to resize existing images to match your settings.</p>
+            <p style="margin-bottom:5px">Follow these steps to resize images already uploaded to match your settings.</p>
             <ol>
                 <?php if ( !wp_sir_regen_thumb_active() ): ?>
                     <li>Install <a
@@ -86,9 +86,10 @@ $current_tab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general';
                 <li>Click the <b>Regenerate Thumbnails for All Attachments</b> button to start resizing</li>
             </ol>
             <p>
-                <b>Note:</b> Make sure you purge cache if old images still showing up, including your browser, caching
+                <b>NOTE:</b> Make sure you purge cache if old images still showing up, including your browser, caching
                 plugin, and Cloudflare.
             </p>
+          
         </div>
     <?php endif; ?>
     

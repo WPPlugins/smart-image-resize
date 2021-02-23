@@ -46,7 +46,7 @@ class Generated_Sizes extends Base_Filter
             wp_cache_add( 'processable_image_' . $image_id, ( $isProcessable ? 'yes' : 'no' ), 'wp_sir_cache' );
 
             if ( $isProcessable ) {
-                return apply_filters( 'wp_sir_sizes', wp_sir_get_settings()[ 'sizes' ] );
+                return  [];
             }
         } catch ( Invalid_Image_Meta_Exception $e ) {
         }

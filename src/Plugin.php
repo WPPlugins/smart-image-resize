@@ -76,7 +76,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
                 WP_SIR_NAME,
                 WP_SIR_URL . 'js/scripts.js',
                 [ 'multi-select', 'wp-color-picker', 'jquery-ui-progressbar' ],
-                WP_SIR_VERSION,
+                $this->get_main_build_version('js/scripts.js'),
                 true
             );
 
@@ -110,18 +110,18 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
             );
             wp_enqueue_style(
                 'multi-select',
-                WP_SIR_URL . 'css/multiselect.min.css',
-                [],
-                WP_SIR_VERSION
-            );
+                WP_SIR_URL . 'css/multiselect.min.css');
             wp_enqueue_style(
                 WP_SIR_NAME,
                 WP_SIR_URL . 'css/style.css',
                 [ 'wp-color-picker', 'multi-select' ],
-                WP_SIR_VERSION
+                $this->get_main_build_version('css/style.css')
             );
         }
 
+        private function get_main_build_version($file){
+            return defined('WP_DEBUG') && WP_DEBUG ?  filemtime(WP_SIR_DIR . $file): WP_SIR_VERSION;
+        }
         public function can_enqueue_scripts()
         {
             if ( ! is_admin() ) {

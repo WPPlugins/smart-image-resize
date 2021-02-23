@@ -75,52 +75,6 @@ select + .ms-parent .ms-drop {
   margin-bottom: 10px;
 }
 
-/*
-
-.wp-sir-toggle-button {
-  width: 35px;
-  height: 20px;
-  display: inline-block;
-  border-radius: 35px;
-  position: relative;
-}
-
-.wp-sir-toggle-button:not(.wp-sir-is-checked) {
-  background: #b4b4b4;
-}
-
-.wp-sir-toggle-button.wp-sir-is-checked {
-  background: #667eea;
-}
-
-.wp-sir-toggle-button:after {
-  content: '';
-  width: 17.5px;
-  top: 2px;
-  bottom: 2px;
-  background: #fff;
-  border-radius: 15px;
-  position: absolute;
-}
-
-.wp-sir-toggle-button.wp-sir-is-checked:after {
-  right: 2px;
-}
-
-.wp-sir-toggle-button.wp-sir-is-disabled {
-  opacity: 0.5;
-}
-
-.wp-sir-toggle-button:not(.wp-sir-is-checked):after {
-  left: 2px;
-}
-
-input[type='checkbox'].wp-sir-as-toggle {
-   display: none; 
-}
-
-*/
-
 .wp-sir-notice-info {
   font-size: 13px;
   background-color: #ddd;
@@ -250,65 +204,6 @@ label[for='wp-sir-process-ml-upload'] + .description {
     margin-right: 15px;
   }
 }
-/*
-.wpsirSubtabNav li {
-  display: inline;
-}
-.wpsirSubtabNav li{
-}
-.wpsirSubtabNav li.active a{
-  font-weight: bold;
-  color: #333;
-}
-.wpsirSubtabNav li:not(:last-child):after{
-  content: '|';
-  color: #999;
-  margin-left: 5px;
-
-}
-.wpsirSubtabNav li a{
-  text-decoration: none;
-}
-*/
-/*
-
-input.wp-sir-as-toggle,
-input.wp-sir-as-toggle:focus
-{
-  position: relative;
-  appearance: none;
-  outline: none;
-  width: 35px;
-  height: 20px;
-  background-color: #ffff;
-   border: 1px solid rgb(180, 180, 180);
-  border-radius: 35px;
-  box-shadow: inset -15px 0 0 0 rgb(180, 180, 180);
-  transition-duration: 200ms;
-  }
-
- 
-  input.wp-sir-as-toggle:after {
-    content: "";
-    position: absolute;
-    top: 1px; left: 1px;
-    width: 16px;
-    height: 16px;
-    background-color: #fff;
-    border-radius: 50%; 
-    box-shadow: 2px 0px 3px rgba(0,0,0,0.2);
-    }
-
-  input.wp-sir-as-toggle:checked {
-    border-color: #667eea;
-    box-shadow: inset 16px 0 0 0 #667eea;
-    }
-
-  input.wp-sir-as-toggle:checked:after {
-  left: 16px;
-  box-shadow: -2px 1px 3px rgba(0,0,0,0.05);
-  }
-*/
 
 input[type="checkbox"].wp-sir-as-toggle:before{
     content: none !important;

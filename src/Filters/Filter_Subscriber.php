@@ -23,6 +23,11 @@ class Filter_Subscriber
      */
     public function subscribe()
     {
+        add_filter( 'wp_update_attachment_metadata', function($meta, $id){
+            update_post_meta($id, '_old_image_meta', wp_get_attachment_metadata($id, true));
+            return $meta;
+        },10,2);
+
         if (! wp_sir_get_settings()['enable']) {
             return;
         }

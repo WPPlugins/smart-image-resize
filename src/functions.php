@@ -42,6 +42,7 @@ if ( !function_exists( 'wp_sir_get_settings' ) ) {
             'enable_webp'           => 0,
             'enable_trim'           => 0,
             'trim_feather'          => 10,
+            'trim_tolerance'        => 3,
             'processable_images'    => [
                 'post_types' => [ 'product' ],
                 'taxonomies' => [],

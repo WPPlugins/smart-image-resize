@@ -61,7 +61,7 @@ class Trim_Filter implements FilterInterface
 
             $color = sanitize_hex_color( $settings[ 'bg_color' ] ) ?: null;
 
-            $tolerance = (int)apply_filters( 'wp_sir_trim_tolerance', 3 );
+            $tolerance = (int)apply_filters( 'wp_sir_trim_tolerance', intval($settings[ 'trim_tolerance' ]));
 
             $image->trim( null, null, $tolerance );
 

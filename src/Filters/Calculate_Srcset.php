@@ -11,6 +11,7 @@ class Calculate_Srcset extends Base_Filter
     {
         add_filter( 'wp_calculate_image_srcset', [ $this, 'remove_full_size' ], 99, 5 );
         add_filter( 'wp_get_attachment_metadata', [ $this, 'removeOrphanSizesMeta' ] );
+        add_filter( 'wp_update_attachment_metadata', [ $this, 'removeOrphanSizesMeta' ], PHP_INT_MAX);
         add_filter( 'wp_calculate_image_srcset', [ $this, 'addCacheBustingToSrcset' ], PHP_INT_MAX, 3 );
         add_filter( 'wp_get_attachment_image_src', [ $this, 'addCacheBustingToSrc' ], PHP_INT_MAX, 4 );
     }
@@ -65,7 +66,6 @@ class Calculate_Srcset extends Base_Filter
 
     function removeOrphanSizesMeta( $meta )
     {
-
         try {
             if ( is_wp_error( $meta ) || empty( $meta ) || empty( $meta[ 'sizes' ] ) ) {
                 return $meta;
@@ -74,7 +74,6 @@ class Calculate_Srcset extends Base_Filter
             if ( empty( $meta[ '_processed_at' ] ) ) {
                 return $meta;
             }
-
 
             $sizeNames = apply_filters( 'wp_sir_sizes', wp_sir_get_settings()[ 'sizes' ] );
 

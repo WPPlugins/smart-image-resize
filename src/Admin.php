@@ -344,8 +344,17 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 <?php _e( 'Remove unwanted whitespace around image.', 'wp-smart-image-resize' ); ?>
             </p>
             <div class="hidden" id="wp-sir-trim-feather-wrap" style="margin-top:10px">
-                Border Size (px) <input type="number" name="wp_sir_settings[trim_feather]" style="width:70px" value="<?php echo $settings['trim_feather'] ?>">
+                Border Size (px) <input type="number" min="0" name="wp_sir_settings[trim_feather]" style="width:70px" value="<?php echo $settings['trim_feather'] ?>">
                 <p class="description">This will leave a untouched "border" around image while trimming.</p>
+            </div>
+            <div class="hidden" id="wp-sir-trim-tolerance-wrap" style="margin-top:10px">
+                Tolerance Level (%) <input type="number" min="0" max="100" name="wp_sir_settings[trim_tolerance]" style="width:70px" value="<?php echo $settings['trim_tolerance'] ?>">
+                <p class="description">Increase the tolerance level to trim away colors that differ slightly from pure white.
+                    <br>
+                Default: 3 (Max: 100)
+
+                
+                </p>
             </div>
 
 
@@ -456,12 +465,11 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             </select>
             <p class="description">
                 Thumbnail images to generate.
-                <br>
                 <?php
                 if(wp_sir_is_woocommerce_activated()): ?>
+                    <br>
                     Default: woocommerce_single, woocommerce_thumbnail, woocommerce_gallery_thumbnail
                 <?php endif;?>
-
             </p>
             <?php
         }
