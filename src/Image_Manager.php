@@ -2,7 +2,6 @@
 
 namespace WP_Smart_Image_Resize;
 
-use Exception;
 use Intervention\Image\ImageManager;
 use WP_Smart_Image_Resize\Utilities\Env;
 
@@ -42,7 +41,7 @@ class Image_Manager extends ImageManager
      */
     private function checkDriver( $size )
     {
-        if ( Env::gd_loaded() && ! wp_sir_get_settings()[ 'enable_trim' ] ) {
+        if ( Env::gd_loaded() && $this->is_image_large( $size ) && ! wp_sir_get_settings()[ 'enable_trim' ] ) {
             return 'gd';
         }
 
@@ -63,6 +62,11 @@ class Image_Manager extends ImageManager
         }
 
         return false;
+    }
+
+    private function is_image_large( $size )
+    {
+        return $size[ 0 ] > 1500 || $size[ 1 ] > 1500;
     }
 
     /**

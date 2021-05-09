@@ -168,15 +168,14 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Image_Editor' ) ) :
                 $imageManager = new Image_Manager( [ $metadata[ 'width' ], $metadata[ 'height' ] ] );
 
                 // Let's try to load the given image to memory,
-                // To do so, we need to try raising memory limit.
                 $image = $imageManager->make( $imageMeta->getOriginalFullPath() );
-
+                
                 @set_time_limit( 0 );
 
                 $imageMeta->setMimeType( $image->mime() );
+               
 
                 $image->filter( new Trim_Filter( $imageMeta ) );
-
 
                 $imageMeta->setBackup();
 

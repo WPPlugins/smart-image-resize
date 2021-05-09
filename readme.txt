@@ -9,7 +9,7 @@ WC tested up to: 5.2
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.4.7
+Stable tag: 1.5.0
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -27,7 +27,7 @@ Make WooCommerce product images the same size and uniform without cropping. No m
 - Remove unwanted whitespace around image.
 - Set a custom background color of the excess space.
 - Compress thumbnails for faster page load.
-- Take control of regenerated thumbnails by selecting only used ones.
+- Generate only needed thumbnails and delete unused ones.
 - Choose which images to resize.
 
 ### Pro Features
@@ -113,6 +113,26 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 
 == Changelog ==
 
+= 1.5.0 =
+
+* Filter processed images in the media library toolbar
+* Add filter `wp_sir_serve_webp_images`
+* Improve Whitespace trimming tool  
+
+
+= 1.4.10 =
+
+* Declare compatibility with WooCommerce (v5.2)
+
+
+= 1.4.9 =
+
+* Use GD extension by default to process large images.
+
+
+= 1.4.8 =
+
+* Fixed an issue with some images in CMYK color.
 
 = 1.4.7 =
 
@@ -369,6 +389,6 @@ Improve stability
 
  == Upgrade Notice ==
 
-  = 1.4.0 =
+  = 1.5.0 =
 
-* This update adds new important changes to make image resizing much easier. Recommanded for all users.
+* You can now easily determine which images have been processed in the Media Library by applying the filters "Smart Resize: Processed" and "Smart Resize: Not processed".
