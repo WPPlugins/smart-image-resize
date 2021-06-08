@@ -13,7 +13,8 @@ class Image_Manager extends ImageManager
     public function __construct( $size )
     {
 
-        $driver = apply_filters( 'wp_sir_driver', $this->checkDriver( $size ) );
+        $driver = apply_filters( 'wp_sir_driver', Env::default_image_processor() );
+
         if ( ! empty( $driver ) ) {
             parent::__construct( compact( 'driver' ) );
         } else {
@@ -26,42 +27,6 @@ class Image_Manager extends ImageManager
         wp_raise_memory_limit( 'image' );
 
         return parent::make( $data );
-    }
-
-    /**
-     * We hope Imagick is compiled with libwebp
-     * This will make image manipulation fast.
-     *
-     * We'll try to check if Imagick can be used
-     * whether WebP setting is enabled.
-     *
-     * @param $size
-     *
-     * @return bool
-     */
-    private function checkDriver( $size )
-    {
-        if ( Env::gd_loaded() && $this->is_image_large( $size ) && ! wp_sir_get_settings()[ 'enable_trim' ] ) {
-            return 'gd';
-        }
-
-        if ( Env::imagick_loaded() && ! wp_sir_get_settings()[ 'enable_webp' ] ) {
-            return 'imagick';
-        }
-
-        if ( Env::imagick_supports_webp() && wp_sir_get_settings()[ 'enable_webp' ] ) {
-            return 'imagick';
-        }
-
-        if ( Env::imagick_loaded() && ! Env::gd_loaded() ) {
-            return 'imagick';
-        }
-
-        if ( Env::imagick_loaded() && ! Env::gd_supports_webp() && wp_sir_get_settings()[ 'enable_webp' ] ) {
-            return 'imagick';
-        }
-
-        return false;
     }
 
     private function is_image_large( $size )

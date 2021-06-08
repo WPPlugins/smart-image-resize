@@ -8,7 +8,22 @@ if ( !function_exists( 'wp_sir_is_woocommerce_activated' ) ) {
         return class_exists( 'woocommerce' );
     }
 }
-
+function _wp_sir_get_default_sizes(){
+    return array_filter( get_intermediate_image_sizes(),
+        function ( $sizeName ) {
+            if ( wp_sir_is_woocommerce_activated() ) {
+                return in_array( $sizeName, [
+                    'woocommerce_single',
+                    'woocommerce_thumbnail',
+                    'woocommerce_gallery_thumbnail',
+                    'thumbnail'
+                ] );
+            } else {
+                return in_array( $sizeName, [ 'thumbnail', 'medium', 'medium_large', 'large' ] );
+            }
+        } );
+ }
+ 
 if ( !function_exists( 'wp_sir_get_settings' ) ) {
     /**
      * Get plugin settings.
@@ -17,28 +32,16 @@ if ( !function_exists( 'wp_sir_get_settings' ) ) {
      *
      * @return array
      */
+   
     function wp_sir_get_settings( $context = 'read' )
     {
-        $default_sizes = array_filter( get_intermediate_image_sizes(),
-            function ( $sizeName ) {
-                if ( wp_sir_is_woocommerce_activated() ) {
-                    return in_array( $sizeName, [
-                        'woocommerce_single',
-                        'woocommerce_thumbnail',
-                        'woocommerce_gallery_thumbnail',
-                        'thumbnail'
-                    ] );
-                } else {
-                    return in_array( $sizeName, [ 'thumbnail', 'medium', 'medium_large', 'large' ] );
-                }
-            } );
 
         $defaults = [
             'enable'                => 1,
             'preserve_aspect_ratio' => true,
             'bg_color'              => '#ffffff',
-            'jpg_quality'           => 18, // WP default 82%
-            'sizes'                 => $default_sizes,
+            'jpg_quality'           => 5,
+            'sizes'                 => _wp_sir_get_default_sizes(),
             'jpg_convert'           => 0,
             'enable_webp'           => 0,
             'enable_trim'           => 0,

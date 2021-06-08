@@ -70,7 +70,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                             'Smart Image Resize: Your are reaching your limit for re-sizing images.',
                             WP_SIR_NAME
                         ); ?>
-                        <a href="https:/sirplugin.com/#pro?utm_source=plugin&utm_campaign=notice_limit"
+                        <a target="_blank" href="https:/sirplugin.com/#pro?utm_source=plugin&utm_campaign=notice_limit"
                            class="button button-default"><?php _e(
                                 'Upgrade to Pro'
                             ); ?></a> for
@@ -88,7 +88,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                             'Smart Image Resize: Your have reached your limit for re-sizing images.',
                             WP_SIR_NAME
                         ); ?>
-                        <a href="https:/sirplugin.com/#pro?utm_source=plugin&utm_campaign=notice_limit"
+                        <a target="_blank" href="https:/sirplugin.com/#pro?utm_source=plugin&utm_campaign=notice_limit"
                            class="button button-default"><?php _e(
                                 'Upgrade to Pro'
                             ); ?></a> for
@@ -398,7 +398,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                        name="wp_sir_settings[jpg_convert]" <?php checked( $settings[ 'jpg_convert' ], 1 ); ?>
                        id="wp-sir-jpg-convert" class="wp-sir-as-toggle"  disabled  value="1"/>
                 
-                <a href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=jpg_convert"><?php _e(
+                <a target="_blank" href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=jpg_convert"><?php _e(
                         'Upgrade to PRO',
                         WP_SIR_NAME
                     ); ?></a>
@@ -421,7 +421,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                        name="wp_sir_settings[enable_webp]" <?php checked( $settings[ 'enable_webp' ], 1 ); ?>
                        id="wp-sir-enable-webp" class="wp-sir-as-toggle"  disabled  value="1"/>
                 
-                <a href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=enabled_webp"><?php _e(
+                <a target="_blank" href="https://sirplugin.com?utm_source=plugin&utm_medium=upgrade&utm_campaign=enabled_webp"><?php _e(
                         'Upgrade to PRO',
                         WP_SIR_NAME
                     ); ?></a>
@@ -452,7 +452,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
         function settings_field_sizes()
         {
             $settings = \wp_sir_get_settings( 'view' ); ?>
-            <select multiple="multiple" id="wpSirResizeSizes" name="wp_sir_settings[sizes][]">
+            <select multiple="multiple" id="wpSirResizeSizes" name="wp_sir_settings[sizes][]"  data-defaults="<?php echo implode(',', _wp_sir_get_default_sizes()) ?>">
                 <?php foreach ( wp_sir_get_additional_sizes( 'view' ) as $key => $size ) :
                     ?>
                     <option value="<?php echo $key; ?>" <?php echo in_array(
@@ -464,12 +464,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
                 <?php endforeach; ?>
             </select>
             <p class="description">
-                Thumbnail images to generate.
-                <?php
-                if(wp_sir_is_woocommerce_activated()): ?>
-                    <br>
-                    Default: woocommerce_single, woocommerce_thumbnail, woocommerce_gallery_thumbnail, thumbnail
-                <?php endif;?>
+            Use the dropdown list above to select which image sizes to generate.
+            <br>
+            NOTE: To save some disk space, only needed sizes are pre-selected. <button id="wpsirResetDefaultSizes" type="button" class="button-link">Reset to pre-selected sizes</button>
             </p>
             <?php
         }
@@ -481,10 +478,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Settings' ) ) :
             $settings = \wp_sir_get_settings(); ?>
             <input name="wp_sir_settings[bg_color]" value="<?php echo $settings[ 'bg_color' ]; ?>" type="text"
                    id="wpSirColorPicker"/>
-            <p class="description"><?php _e(
-                    'Leave empty for transparent background.',
-                    WP_SIR_NAME
-                ); ?></p>
+                   <button type="button" class="button button-default button-small" id="wp-sir-clear-bg-color" style="min-height:30px">Clear</button>
+            <p class="description">
+           NOTE: A white background is used by default. To preserve image transpancy remove the selected color above by clicking the button "Clear".</p>
             <?php
         }
 

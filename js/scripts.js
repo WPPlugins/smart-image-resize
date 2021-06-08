@@ -1,10 +1,10 @@
 // Utils
 
 var WP_SIR_UTIL = {
-  setCookie : function (cname, cvalue, exdays) {
+  setCookie: function (cname, cvalue, exdays) {
     var d = new Date();
-    d.setTime(d.getTime() + (exdays*24*60*60*1000));
-    var expires = "expires="+ d.toUTCString();
+    d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+    var expires = "expires=" + d.toUTCString();
     document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
   }
 };
@@ -125,50 +125,86 @@ var WP_SIR_UTIL = {
   }).change();
 
 
-
-// Add filter to Media Library (grid view)
-
-if( sir_vars ){
-  var SIR_MediaLibraryTaxonomyFilter = wp.media.view.AttachmentFilters.extend({
-    id: 'media-attachment-sir-filter',
-    createFilters() {
-      this.filters = {
-        all: {
-          text: sir_vars.filter_strings.all,
-          props: { _filter: 'all' },
-          priority: 10,
-        },
-        processed: {
-          text: sir_vars.filter_strings.processed,
-          props: { _filter: 'processed' },
-          priority: 20,
-        },
-        unprocessed: {
-          text: sir_vars.filter_strings.unprocessed,
-          props: { _filter: 'unprocessed' },
-          priority: 30,
-        },
-      };
-    },
+  // Reset "Image sizes" to default ones.
+  $(document).on('click', '#wpsirResetDefaultSizes', function () {
+    var $sizesSelect = $('#wpSirResizeSizes');
+    $sizesSelect.multipleSelect('setSelects', $sizesSelect.data('defaults').split(','));
   });
 
-  var SIR_AttachmentsBrowser = wp.media.view.AttachmentsBrowser;
-  wp.media.view.AttachmentsBrowser = wp.media.view.AttachmentsBrowser.extend({
-    createToolbar() {
-      // Make sure to load the original toolbar
-      SIR_AttachmentsBrowser.prototype.createToolbar.call(this);
-      this.toolbar.set(
-        'SIR_MediaLibraryTaxonomyFilter',
-        new SIR_MediaLibraryTaxonomyFilter({
-          controller: this.controller,
-          model: this.collection.props,
-          priority: -75,
-        }).render()
-      );
-    },
+
+  // Add filter to Media Library (grid view)
+
+  if (typeof sir_vars != 'undefined') {
+    var SIR_MediaLibraryTaxonomyFilter = wp.media.view.AttachmentFilters.extend({
+      id: 'media-attachment-sir-filter',
+      createFilters() {
+        this.filters = {
+          all: {
+            text: sir_vars.filter_strings.all,
+            props: { _filter: 'all' },
+            priority: 10,
+          },
+          processed: {
+            text: sir_vars.filter_strings.processed,
+            props: { _filter: 'processed' },
+            priority: 20,
+          },
+          unprocessed: {
+            text: sir_vars.filter_strings.unprocessed,
+            props: { _filter: 'unprocessed' },
+            priority: 30,
+          },
+        };
+      },
+    });
+
+    var SIR_AttachmentsBrowser = wp.media.view.AttachmentsBrowser;
+    wp.media.view.AttachmentsBrowser = wp.media.view.AttachmentsBrowser.extend({
+      createToolbar() {
+        // Make sure to load the original toolbar
+        SIR_AttachmentsBrowser.prototype.createToolbar.call(this);
+        this.toolbar.set(
+          'SIR_MediaLibraryTaxonomyFilter',
+          new SIR_MediaLibraryTaxonomyFilter({
+            controller: this.controller,
+            model: this.collection.props,
+            priority: -75,
+          }).render()
+        );
+      },
+    });
+
+  }
+
+  // Handle the "Clear" button display.
+  $('#wp-sir-clear-bg-color').on('click', function (e) {
+    $colorPicker.find('.wp-picker-clear').click();
+    $colorPicker.val('').trigger('change');
+    $colorPicker.find('.wp-color-result').css({'background-color': '' });
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).hide();
   });
 
-}
+  if(!$colorPicker.val()){
+    $('#wp-sir-clear-bg-color').hide();
+  }
+
+  $('.wp-picker-container').on('click', function () {
+    if ($(this).hasClass('wp-picker-active')) {
+      $('#wp-sir-clear-bg-color').hide();
+    } else if ($colorPicker.val()) {
+      $('#wp-sir-clear-bg-color').show();
+    }
+  });
+  
+
+  $(document).on('click', function (e) {
+    if ($colorPicker.val()) {
+      $('#wp-sir-clear-bg-color').show();
+    }
+  });
+
 
 })(jQuery);
 

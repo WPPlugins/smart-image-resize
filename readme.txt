@@ -5,11 +5,11 @@ Tags: woocommerce, product image resize, square image, same image size, cut-off 
 Requires at least: 4.0
 Tested up to: 5.7
 WC requires at least: 3.0
-WC tested up to: 5.2
+WC tested up to: 5.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -112,6 +112,13 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.5.1 =
+
+* Use Imagick as default when available.
+* Fix Avada not serving correct thumbnails on non-WooCommerce pages.
+* Improve the user experience of the settings page. 
+
 
 = 1.5.0 =
 
