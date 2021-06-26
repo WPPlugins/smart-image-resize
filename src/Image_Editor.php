@@ -165,7 +165,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
                     return $metadata;
                 }
 
-                $imageManager = new Image_Manager([$metadata['width'], $metadata['height']]);
+                $imageManager = new Image_Manager();
 
                 // Let's try to load the given image to memory,
                 $image = $imageManager->make($imageMeta->getOriginalFullPath());
@@ -199,9 +199,9 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
                     }
 
                     // Should force-crop the image or preserve the aspect-ratio.
-                    $preserveAspectRatio = filter_var($settings['preserve_aspect_ratio'], FILTER_VALIDATE_BOOLEAN);
+                    $preserve_aspect_ratio = filter_var($settings['preserve_aspect_ratio'], FILTER_VALIDATE_BOOLEAN);
 
-                    $thumb = $image->filter(new Thumbnail_Filter($imageManager, $sizeData, $preserveAspectRatio));
+                    $thumb = $image->filter(new Thumbnail_Filter($imageManager, $sizeData, $preserve_aspect_ratio));
 
                     $thumbPath = $this->generateThumbPath($image->basePath(), $sizeData, $sizeName, $imageId);
 
@@ -318,9 +318,11 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
             $sizes = [];
 
             foreach ($sizeNames as $sizeName) {
+
+                // TODO: Use `wp_sir_get_additional_sizes` directly.
                 $size = wp_sir_get_size_dimensions($sizeName);
 
-                if (!empty($size)) {
+                if (!empty($size) && !empty($size['width']) && !empty($size['height'])) {
                     $sizes[$sizeName] = $size;
                 }
             }
