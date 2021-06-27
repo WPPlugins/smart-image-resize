@@ -193,11 +193,12 @@ if (!function_exists('wp_sir_get_size_dimensions')) :
     {
         $all_sizes = wp_sir_get_additional_sizes();
 
-        if( ! isset( $all_sizes[$size_name] ) ){
-            return null;
+        if( isset( $all_sizes[$size_name] ) ){
+            return  $all_sizes[$size_name];
         }
 
-        return  $all_sizes[$size_name];
+        return null;
+
     }
 endif;
 

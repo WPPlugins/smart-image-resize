@@ -32,11 +32,12 @@ class CreateWebP_Filter implements FilterInterface
             return $image;
         }
         try {
-            File::delete( $this->path );
+            @unlink($this->path);
 
             $webp_image = clone $image;
             $webp_image->save( $this->path )->destroy();
         } catch ( Exception $e ) {
+            // Silently skip WebP generation.
         }
 
         return $image;

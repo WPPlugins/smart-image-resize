@@ -33,10 +33,8 @@ class Thumbnail_Filter implements FilterInterface
      */
     public function applyFilter(Image $image)
     {
-        $thumbnail = clone $image;
-
         if ($this->preserveAspectRatio) {
-            $thumbnail->resize($this->size['width'], $this->size['height'], function (
+            $image->resize($this->size['width'], $this->size['height'], function (
                 $constraint
             ) {
                 // Preserve the original aspect-ratio of the given image.
@@ -49,13 +47,13 @@ class Thumbnail_Filter implements FilterInterface
             });
         } else {
             /** @var $constraint Constraint */
-            $thumbnail->fit($this->size['width'], $this->size['height'], function ($constraint) {
+            $image->fit($this->size['width'], $this->size['height'], function ($constraint) {
                 if (!apply_filters('wp_sir_maybe_upscale', true)) {
                     $constraint->upsize();
                 }
             });
         }
 
-        return $thumbnail->filter(new Recanvas_Filter($this->imageManager, $this->size));
+        return $image->filter(new Recanvas_Filter($this->imageManager, $this->size));
     }
 }
