@@ -158,7 +158,6 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
         {
             require_once WP_SIR_DIR . 'src/vendor/autoload.php';
             require_once WP_SIR_DIR . 'src/Exceptions/Invalid_Image_Meta_Exception.php';
-            require_once WP_SIR_DIR . 'src/enum.php';
             require_once WP_SIR_DIR . 'src/Helper.php';
             require_once WP_SIR_DIR . 'src/Image_Filters/Trim_Filter.php';
             require_once WP_SIR_DIR . 'src/Image_Filters/CreateWebP_Filter.php';

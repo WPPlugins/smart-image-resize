@@ -3,7 +3,6 @@
 namespace WP_Smart_Image_Resize\Filters;
 
 use Exception;
-use WP_Smart_Image_Resize\Enums\WC_Sizes;
 use WP_Smart_Image_Resize\Utilities\Request;
 use WP_Smart_Image_Resize\Utilities\Env;
 use WP_Smart_Image_Resize\Image_Filters\CreateWebP_Filter;
@@ -14,7 +13,13 @@ class Image_Source extends Base_Filter
 {
     public function listen()
     {
-        add_filter('post_thumbnail_size', [$this, 'force_thumbnail_size'], 10, 2);
+
+        global $wp_version;
+
+
+        if (version_compare($wp_version, '4.9', '>=')) {
+            add_filter('post_thumbnail_size', [$this, 'force_thumbnail_size'], 10, 2);
+        }
         add_filter('wp_calculate_image_srcset', [$this, 'fix_srcset_subsize_overwritten_by_fullsize'], 10, 5);
         add_filter('wp_get_attachment_image_attributes', [$this, 'flatsome_use_thumbnail_in_lazyload']);
     }
@@ -87,27 +92,40 @@ class Image_Source extends Base_Filter
         return $sources;
     }
 
+    /**
+     * This is a workaround to force WordPress to load thumbnail instead of full size when
+     * a third-party is using get_the_post_thumbnail().
+     * 
+     * @param string|int[] $size
+     * @param int $post_id
+     * 
+     * @return string
+     */
     public function force_thumbnail_size($size, $post_id)
     {
-
+        // Let developers bypass this filter.
         if (!apply_filters('wp_sir_force_thumbnail_size', true)) {
             return $size;
         }
 
-        $post_type = get_post_type($post_id);
-        $is_product_image = $post_type && strpos($post_type, 'product') !== false;
-
-        if (!$is_product_image) {
+        // Only when the full size is passed.
+        if (is_string($size) && $size !== 'full') {
             return $size;
         }
 
-        $is_single_product_page = function_exists('is_product') && is_product();
+        // Only for product-images.
+        // TODO: Support other processable post types.
+        $post_type = get_post_type($post_id);
 
-        if ($is_single_product_page) {
-            return WC_Sizes::SINGLE;
+        if (empty($post_type) || strpos($post_type, 'product') === false) {
+            return $size;
         }
 
-        return WC_Sizes::THUMBNAIL;
+        if (function_exists('is_product') && is_product()) {
+            return 'woocommerce_single';
+        }
+
+        return  'woocommerce_thumbnail';
     }
 
 }
