@@ -10,7 +10,7 @@ class Env
     {
         return extension_loaded('imagick') && class_exists(Imagick::class);
     }
-    
+
     public static function gd_loaded()
     {
         return extension_loaded('gd') && function_exists('gd_info');
@@ -76,18 +76,29 @@ class Env
             $default = 'gd';
         }
 
-        if( ! $filtered ){
+        if (!$filtered) {
             return $default;
         }
-        
+
         $filtered = apply_filters('wp_sir_driver', $default);
         $filtered  = strtolower($filtered);
-    
+
         // Return the default processor if the filtered one isn't supported.
-        if($filtered === 'imagick' || $filtered === 'gd'){
+        if ($filtered === 'imagick' || $filtered === 'gd') {
             return $filtered;
         }
 
         return $default;
+    }
+
+    public function getImagickVersion()
+    {
+        if (!class_exists('\Imagick')) {
+            throw new \RuntimeException('Imagick not installed');
+        }
+
+        $version = \Imagick::getVersion();
+        preg_match('/ImageMagick ([0-9]+\.[0-9]+\.[0-9]+)/', $version['versionString'], $version);
+        return $version[1];
     }
 }

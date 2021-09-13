@@ -16,16 +16,14 @@ if (!defined('ABSPATH')) {
 }
 
 if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
-    class Admin
-    {
+    class Admin {
 
         protected static $instance = null;
 
         /**
          * @return Admin
          */
-        public static function get_instance()
-        {
+        public static function get_instance() {
             if (is_null(static::$instance)) {
                 static::$instance = new Admin;
             }
@@ -33,8 +31,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             return static::$instance;
         }
 
-        public function init()
-        {
+        public function init() {
+
             // Add plugin to WooCommerce menu.
             add_action('admin_menu', [$this, 'add_admin_menu']);
             add_filter('pre_update_option_wp_sir_settings', [$this, 'pre_update_settings']);
@@ -58,8 +56,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             add_filter('admin_footer_text', [$this, 'admin_footer_text']);
         }
 
-        function quota_exceeding_soon()
-        {
+        function quota_exceeding_soon() {
             if (Quota::is_exceeding_soon()) { ?>
                 <div class="notice notice-warning is-dismissible">
                     <p><?php _e(
@@ -75,8 +72,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             <?php }
         }
 
-        function quota_exceeded_notice()
-        {
+        function quota_exceeded_notice() {
             if (Quota::isExceeded()) { ?>
                 <div class="notice notice-error is-dismissible">
                     <p><?php _e(
@@ -92,8 +88,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             <?php }
         }
 
-        function admin_footer_text()
-        {
+        function admin_footer_text() {
             $screen = get_current_screen();
 
             if (!function_exists('get_current_screen')) {
@@ -108,8 +103,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             <?php }
         }
 
-        function plugin_links($links)
-        {
+        function plugin_links($links) {
 
             $settings_url    = admin_url('admin.php?page=wp-smart-image-resize');
             $settings_anchor = '<a href="' . $settings_url . '">' . __('Settings') . '</a>';
@@ -123,8 +117,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             return $links;
         }
 
-        function pre_update_settings($newval)
-        {
+        function pre_update_settings($newval) {
 
             $defaults = [
                 'enable'      => 0,
@@ -148,8 +141,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
         }
 
 
-        public function fileinfo_not_enabled()
-        {
+        public function fileinfo_not_enabled() {
             if (!extension_loaded('fileinfo')) : ?>
                 <div class="notice notice-error  is-dismissible">
                     <p><?php _e(
@@ -160,8 +152,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             <?php endif;
         }
 
-        public function phpversion_not_supported()
-        {
+        public function phpversion_not_supported() {
             if (!version_compare(PHP_VERSION, '5.6.0', '>=')) : ?>
                 <div class="notice notice-error  is-dismissible">
                     <p><?php _e(
@@ -177,8 +168,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
          *
          * @return void
          */
-        public function add_admin_menu()
-        {
+        public function add_admin_menu() {
 
             $parent_slug = 'woocommerce';
             $cap         = 'manage_woocommerce';
@@ -204,8 +194,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
          *
          * @return void
          */
-        public function init_settings()
-        {
+        public function init_settings() {
 
             register_setting(WP_SIR_NAME, 'wp_sir_settings');
 
@@ -233,11 +222,13 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             // Register `Sizes` field.
             add_settings_field(
                 'wp_sir_settings_sizes',
-                'Sizes',
+                __('Image Sizes', WP_SIR_NAME),
                 [$this, 'settings_field_sizes'],
                 WP_SIR_NAME,
                 'wp_sir_settings_advanced'
             );
+
+
 
             // Register `Enable WebP format` field.
             add_settings_field(
@@ -285,8 +276,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             );
         }
 
-        function settings_field_enable_trim()
-        {
+        function settings_field_enable_trim() {
             $settings = \wp_sir_get_settings(); ?>
             <label for="wp-sir-enable-trim">
                 <input type="checkbox" name="wp_sir_settings[enable_trim]" <?php checked($settings['enable_trim'], 1); ?> id="wp-sir-enable-trim" class="wp-sir-as-toggle" value="1" />
@@ -306,12 +296,10 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
                 </p>
             </div>
 
-
         <?php
         }
 
-        function settings_field_processable_images()
-        {
+        function settings_field_processable_images() {
             $settings = \wp_sir_get_settings();
 
         ?>
@@ -339,8 +327,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
         <?php
         }
 
-        function settings_field_jpg_convert()
-        {
+        function settings_field_jpg_convert() {
             $settings = \wp_sir_get_settings(); ?>
             <label for="wp-sir-jpg-convert">
                 <input type="checkbox" name="wp_sir_settings[jpg_convert]" <?php checked($settings['jpg_convert'], 1); ?> id="wp-sir-jpg-convert" class="wp-sir-as-toggle"  disabled  value="1" />
@@ -360,8 +347,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
         <?php
         }
 
-        function settings_field_enable_webp()
-        {
+        function settings_field_enable_webp() {
             $settings = \wp_sir_get_settings(); ?>
             <label for="wp-sir-enable-webp">
                 <input type="checkbox" name="wp_sir_settings[enable_webp]" <?php checked($settings['enable_webp'], 1); ?> id="wp-sir-enable-webp" class="wp-sir-as-toggle"  disabled  value="1" />
@@ -375,7 +361,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             </label>
             <p class="description">
                 <?php _e(
-                    "WebP reduces image file size by up to 90% comparing to PNG images without losing quality.<br>NOTE: The plugin will gracefully fall back on JPEGs and PNGs for browsers that cannot display WebP images.",
+                    "WebP reduces image file size by up to 90% comparing to PNG images without losing quality.<br>The plugin will gracefully fall back on JPEGs and PNGs for browsers that cannot display WebP images.",
                     WP_SIR_NAME
                 ); ?>
             </p>
@@ -383,8 +369,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
         <?php
         }
 
-        public function settings_field_image_quality($args)
-        {
+        public function settings_field_image_quality($args) {
             $settings = \wp_sir_get_settings(); ?>
             <input name="wp_sir_settings[jpg_quality]" type="hidden" class="wpSirImageQuality" value="<?php echo absint($settings['jpg_quality']); ?>" />
             <div class="wpSirSlider" style="width:300px" data-input="wpSirImageQuality">
@@ -393,22 +378,82 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
         <?php
         }
 
-        function settings_field_sizes()
-        {
-            $settings = \wp_sir_get_settings('view'); ?>
-            <select multiple="multiple" id="wpSirResizeSizes" name="wp_sir_settings[sizes][]" data-defaults="<?php echo implode(',', _wp_sir_get_default_sizes()) ?>">
-                <?php foreach (wp_sir_get_additional_sizes('view') as $key => $size) :
-                ?>
-                    <option value="<?php echo $key; ?>" <?php echo in_array(
-                                                            $key,
-                                                            $settings['sizes']
-                                                        )
-                                                            ? 'selected'
-                                                            : ''; ?>><?php echo "$key({$size['width']}x{$size['height']})"; ?></option>
-                <?php endforeach; ?>
-            </select>
+        function settings_field_sizes() {
+            $settings = \wp_sir_get_settings('view');
+
+            $additional_sizes = wp_sir_get_additional_sizes('view');
+        ?>
+
+
+            <div id="wp-sir-sizes-options" style="max-height: 315px;overflow-y: scroll;border-bottom: 1px solid #ddd;">
+                <table id="wp-sir-sizes-selector" data-defaults="<?php echo implode(',', _wp_sir_get_default_sizes()) ?>">
+                    <tr>
+                        <th style="padding-left:0;padding-top:5px !important; padding-bottom:5px !important;border-bottom:1px solid #ddd;margin-bottom:0 !important;"><input type="checkbox" id="wp-sir-toggle-all-sizes" <?php echo count($additional_sizes) === count($settings['sizes']) ? 'checked' : '' ?> /> Size</th>
+                        <th style="padding-left:0;padding-top:5px !important; padding-bottom:5px !important;border-bottom:1px solid #ddd;margin-bottom:0 !important;">Resize fit mode</th>
+                        <?php if (wp_sir_is_woocommerce_activated()) : ?>
+                            <th style="padding-left:5px;padding-top:5px !important;padding-right:5px; padding-bottom:5px !important;border-bottom:1px solid #ddd;margin-bottom:0 !important; max-width:100px">Width</th>
+                            <th style="padding-left:0;padding-right:0;padding-top:5px !important; padding-bottom:5px !important;border-bottom:1px solid #ddd;margin-bottom:0 !important;max-width:100px">Height</th>
+                        <?php endif; ?>
+                    </tr>
+                    <?php $i = 0;
+                    foreach ($additional_sizes as $size_name => $size_data) :
+                        if (!empty($settings['size_options'][$size_name]['width'])) {
+                            $size_data['width'] = $settings['size_options'][$size_name]['width'];
+                        }
+                        if (!empty($settings['size_options'][$size_name]['height'])) {
+                            $size_data['height'] = $settings['size_options'][$size_name]['height'];
+                        }
+
+                        $fit_mode = !empty($settings['size_options'][$size_name]['fit_mode']) ? $settings['size_options'][$size_name]['fit_mode'] : 'contain';
+
+                    ?>
+                        <tr>
+                            <td style="<?php echo wp_sir_is_woocommerce_activated() ? 'min-width:310px;' : '' ?>padding-left:0;padding-top:5px !important; padding-bottom:5px !important;<?php echo $i === count($additional_sizes) - 1 ? '' : 'border-bottom:1px solid #ddd' ?>;margin-bottom:0 !important; "><label title="" for="" style="display:flex;align-items:center;font-size:13px;">
+                                    <label style="display: block;width:100%">
+                                        <input type="checkbox" class="wpSirSelectSize" value="<?php echo $size_name ?>" <?php echo in_array($size_name, $settings['sizes']) ? 'checked' : ''; ?> name="wp_sir_settings[sizes][]">
+                                        <span><?php echo str_replace('_', ' ', ucfirst($size_name)) ?> (<?php echo $size_data['width'] . 'x' . $size_data['height'] ?>)</span>
+                                        <?php if ($size_name === 'woocommerce_thumbnail') : ?>
+                                            <span class="wp-sir-help-tip" title="Used in the product grids in places such as the shop page."></span>
+                                        <?php endif; ?>
+                                        <?php if ($size_name === 'woocommerce_single') : ?>
+                                            <span class="wp-sir-help-tip" title="Used on single product pages."></span>
+                                        <?php endif; ?>
+                                        <?php if ($size_name === 'woocommerce_gallery_thumbnail') : ?>
+                                            <span class="wp-sir-help-tip" title="Used below the main image on the single product page to switch the gallery."></span>
+                                        <?php endif; ?>
+                                    </label>
+
+                            </td>
+
+                            <td style="padding-left:0;padding-right:0;padding-top:5px !important; padding-bottom:5px !important;<?php echo $i === count($additional_sizes) - 1 ? '' : 'border-bottom:1px solid #ddd' ?>;margin-bottom:0 !important;">
+                                <label>
+                                    <select name="wp_sir_settings[size_options][<?php echo $size_name ?>][fit_mode]" class="wp-sir-fit-mode" style="max-width:200px">
+                                        <option value="contain" <?php selected($fit_mode, 'contain') ?>>Resize to fit without cropping (default)</option>
+                                        <option value="cover" <?php selected($fit_mode, 'cover') ?>>Resize and crop to fit</option>
+                                        <option value="none" <?php selected($fit_mode, 'none') ?>>Resize using WordPress resize functionality</option>
+                                    </select>
+                                </label>
+                            </td>
+                            <?php if (is_woocommerce_size($size_name)) : ?>
+
+                                <td class="wp-sir-custom-dimensions" style="padding-left:5px;padding-right:5px;padding-top:5px !important; padding-bottom:5px !important;<?php echo $i === count($additional_sizes) - 1 ? '' : 'border-bottom:1px solid #ddd' ?>;margin-bottom:0 !important; max-width:100px">
+                                    <input type="number" value="<?php echo $size_data['width'] ?>" style="width:70px" name="wp_sir_settings[size_options][<?php echo $size_name ?>][width]">
+                                </td>
+                                <td class="wp-sir-custom-dimensions" style="padding-left:0;padding-right:0;padding-top:5px !important; padding-bottom:5px !important;<?php echo $i === count($additional_sizes) - 1 ? '' : 'border-bottom:1px solid #ddd' ?>;margin-bottom:0 !important; max-width:100px">
+                                    <input type="number" value="<?php echo $size_data['height'] ?>" style="width:70px" name="wp_sir_settings[size_options][<?php echo $size_name ?>][height]">
+                                </td>
+
+                            <?php endif; ?>
+
+
+
+                        </tr>
+                    <?php $i++;
+                    endforeach; ?>
+                </table>
+            </div>
             <p class="description">
-                Use the dropdown list above to select which image sizes to generate.
+                Use the list above to select which image sizes to generate.
                 <br>
                 NOTE: To save some disk space, only needed sizes are pre-selected. <button id="wpsirResetDefaultSizes" type="button" class="button-link">Reset to pre-selected sizes</button>
             </p>
@@ -417,8 +462,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
 
 
 
-        public function settings_field_bg_color($args)
-        {
+        public function settings_field_bg_color($args) {
             $settings = \wp_sir_get_settings(); ?>
             <input name="wp_sir_settings[bg_color]" value="<?php echo $settings['bg_color']; ?>" type="text" id="wpSirColorPicker" />
             <button type="button" class="button button-default button-small" id="wp-sir-clear-bg-color" style="min-height:30px">Clear</button>
@@ -427,8 +471,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
         <?php
         }
 
-        public function settings_field_enable($args)
-        {
+        public function settings_field_enable($args) {
             $settings = \wp_sir_get_settings(); ?>
             <label for="wp-sir-enable">
                 <input type="checkbox" class="wp-sir-as-toggle wp-sir-as-toggle--large" name="wp_sir_settings[enable]" id="wp-sir-enable" value="1" <?php checked($settings['enable'], 1); ?> />
@@ -441,13 +484,11 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
 <?php
         }
 
-        public function settings_page()
-        {
+        public function settings_page() {
             include_once WP_SIR_DIR . 'templates/settings.php';
         }
 
-        function add_settings_help()
-        {
+        function add_settings_help() {
 
             if (!function_exists('get_current_screen')) {
                 return;
@@ -461,7 +502,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
                 'title'   => esc_html__('Overview', WP_SIR_NAME),
                 'content' =>
                 '<p><strong>Images:</strong> Select which images to generate.</p>' .
-                    '<p><strong>Sizes:</strong> Select which sizes to generate.</p>' .
+                    '<p><strong>Image Sizes:</strong> Select which sizes to generate.</p>' .
                     '<p><strong>Background Color:</strong> set the color of the emerging (empty) area of the generated thumbnail. Leave it empty for transparent background.</p>' .
                     '<p><strong>Image Compression:</strong> Compress images to reduce image file size to improve  page load time.</p>' .
                     '<p><strong>Trim whitespace:</strong> Remove unwanted whitespace around image to make all images look uniform.</p>' .

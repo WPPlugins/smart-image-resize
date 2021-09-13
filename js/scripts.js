@@ -13,21 +13,14 @@ var WP_SIR_UTIL = {
   'use strict';
 
   // ELEMENTS
-  var $colorPicker = $('#wpSirColorPicker'),
-    $sizesSelect = $('#wpSirResizeSizes'),
-    $compressImageSlider = $('.wpSirSlider');
+  var $colorPicker         = $('#wpSirColorPicker');
+  var $compressImageSlider = $('.wpSirSlider');
 
   // ------------------------------------------------------------------------------------------
   // INITILIAZE COLOR PICKER
   // ------------------------------------------------------------------------------------------
 
   $colorPicker.wpColorPicker();
-
-  // ------------------------------------------------------------------------------------------
-  // INITILIAZE MULTI SELECT
-  // ------------------------------------------------------------------------------------------
-
-  $sizesSelect.multipleSelect();
 
   // ------------------------------------------------------------------------------------------
   // INITILIAZE COMPRESSION SLIDER.
@@ -122,13 +115,20 @@ var WP_SIR_UTIL = {
       $('#wp-sir-trim-feather-wrap').addClass('hidden');
       $('#wp-sir-trim-tolerance-wrap').addClass('hidden');
     }
+
   }).change();
 
 
   // Reset "Image sizes" to default ones.
   $(document).on('click', '#wpsirResetDefaultSizes', function () {
-    var $sizesSelect = $('#wpSirResizeSizes');
-    $sizesSelect.multipleSelect('setSelects', $sizesSelect.data('defaults').split(','));
+    var preselectedSizes = $('#wp-sir-sizes-selector').data('defaults').split(',');
+    $('.wpSirSelectSize').each(function () {
+      if (preselectedSizes.indexOf($(this).val()) >= 0) {
+        $(this).prop('checked', true).change();
+      } else {
+        $(this).prop('checked', false).change();
+      }
+    });
   });
 
 
@@ -180,13 +180,13 @@ var WP_SIR_UTIL = {
   $('#wp-sir-clear-bg-color').on('click', function (e) {
     $colorPicker.find('.wp-picker-clear').click();
     $colorPicker.val('').trigger('change');
-    $colorPicker.find('.wp-color-result').css({'background-color': '' });
+    $colorPicker.find('.wp-color-result').css({ 'background-color': '' });
     e.preventDefault();
     e.stopPropagation();
     $(this).hide();
   });
 
-  if(!$colorPicker.val()){
+  if (!$colorPicker.val()) {
     $('#wp-sir-clear-bg-color').hide();
   }
 
@@ -197,7 +197,7 @@ var WP_SIR_UTIL = {
       $('#wp-sir-clear-bg-color').show();
     }
   });
-  
+
 
   $(document).on('click', function (e) {
     if ($colorPicker.val()) {
@@ -205,6 +205,43 @@ var WP_SIR_UTIL = {
     }
   });
 
+
+  $(document).on('change', '.wpSirSelectSize', function () {
+    $(this).closest('tr').find('input[type="number"]').prop('disabled', !$(this).is(':checked'));
+    $(this).closest('tr').find('select.wp-sir-fit-mode').prop('disabled', !$(this).is(':checked'));
+    if ($(this).closest('tr').find('select.wp-sir-fit-mode').val() === 'none') {
+      $(this).closest('tr').find('input[type="number"]').prop('disabled', true);
+    }
+    var isAllSizesSelected = $('.wpSirSelectSize:checked').length === $('.wpSirSelectSize').length;
+    $('#wp-sir-toggle-all-sizes').prop('checked', isAllSizesSelected);
+  });
+
+  $('.wpSirSelectSize').each(function () {
+    $(this).closest('tr').find('input[type=number]').prop('disabled', !$(this).is(':checked')).change();
+    $(this).closest('tr').find('select.wp-sir-fit-mode').prop('disabled', !$(this).is(':checked')).change();
+    $(this).closest('tr').find('select.wp-sir-fit-mode').each(function () {
+      if ($(this).val() === 'none') {
+        $(this).closest('tr').find('input[type=number]').prop('disabled', true);
+      }
+    });
+  });
+
+  $('#wp-sir-toggle-all-sizes').on('change', function () {
+    $('.wpSirSelectSize').prop('checked', $(this).is(':checked')).change();
+  });
+
+  $('.wp-sir-fit-mode').on('change', function () {
+    console.log($(this).val());
+    if ($(this).val() === 'none') {
+      $(this).closest('tr').find('.wp-sir-custom-dimensions').find('input').prop('disabled', true);
+    } else {
+      $(this).closest('tr').find('.wp-sir-custom-dimensions').find('input').prop('disabled', false);
+    }
+  });
+
+  if ($.fn.tipTip) {
+    $('.wp-sir-help-tip').tipTip();
+  }
 
 })(jQuery);
 

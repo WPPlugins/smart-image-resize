@@ -2,7 +2,6 @@
 
 namespace WP_Smart_Image_Resize\Image_Filters;
 
-use WP_Smart_Image_Resize\Utilities\File;
 use Intervention\Image\Filters\FilterInterface;
 use Intervention\Image\Image;
 use Exception;
@@ -32,10 +31,13 @@ class CreateWebP_Filter implements FilterInterface
             return $image;
         }
         try {
+            // Make sure the destination file doesn't exist
+            // otherwise, this may cause an error on same servers.
             @unlink($this->path);
 
             $webp_image = clone $image;
-            $webp_image->save( $this->path )->destroy();
+            $webp_image->save( $this->path );
+            $webp_image->destroy();
         } catch ( Exception $e ) {
             // Silently skip WebP generation.
         }

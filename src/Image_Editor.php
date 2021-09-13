@@ -19,8 +19,7 @@ defined('ABSPATH') || exit;
 
 if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
 
-    final class Image_Editor
-    {
+    final class Image_Editor {
         use Processable_Trait;
         use Runtime_Config_Trait;
 
@@ -33,8 +32,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
         /**
          * @return \WP_Smart_Image_Resize\Image_Editor
          */
-        public static function get_instance()
-        {
+        public static function get_instance() {
             if (is_null(static::$instance)) {
                 static::$instance = new self;
             }
@@ -45,8 +43,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
         /**
          * Register hooks.
          */
-        public function run()
-        {
+        public function run() {
 
             // A low priority < 10 to let plugins optimize thumbnails.
             add_filter('wp_generate_attachment_metadata', [$this, 'processImage'], 9, 2);
@@ -78,8 +75,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
          *
          * @return bool
          */
-        public function isProcessableSize($sizes)
-        {
+        public function isProcessableSize($sizes) {
             if (!is_array($sizes)) {
                 $sizes = (array)$sizes;
             }
@@ -98,8 +94,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
          */
 
 
-        public function forceSquareWooCommerceSingle($size)
-        {
+        public function forceSquareWooCommerceSingle($size) {
             if (!$this->isProcessableSize(['woocommerce_single', 'shop_single'])) {
                 return $size;
             }
@@ -121,8 +116,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
          *
          * @return string
          */
-        public function forceWooCommerceSingle($size)
-        {
+        public function forceWooCommerceSingle($size) {
             if (!apply_filters('wp_sir_force_woocommerce_single', true)) {
                 return $size;
             }
@@ -135,7 +129,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
         }
 
         /**
-         * Proceed resize.
+         * Proceed image editing and thumbnails generation.
          *
          * @param array $metadata
          * @param int $imageId
@@ -143,12 +137,13 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
          * @return array
          */
 
-        public function processImage($metadata, $imageId)
-        {
+        public function processImage($metadata, $imageId) {
             try {
 
+                // Get global settings.
                 $settings = wp_sir_get_settings();
 
+                // Bail if resizing is disabled.
                 if (!$settings['enable']) {
                     return $metadata;
                 }
@@ -159,12 +154,18 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
                 }
                 
 
+                // Wrap the current image metadata.
+                // This allows manupilating metadata easier.
+                // TODO: Remove in v2.0.
                 $imageMeta = new Image_Meta($imageId, $metadata);
 
+                // Check whether the current image is processable.
+                // By default, the plugin does only process specified images.
                 if (!$this->isProcessable($imageId, $imageMeta)) {
                     return $metadata;
                 }
 
+                // TODO: Use WP_Image_Editor class instead.
                 $imageManager = new Image_Manager();
 
                 // Let's try to load the given image to memory,
@@ -174,22 +175,31 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
 
                 $imageMeta->setMimeType($image->mime());
 
-
                 $image->filter(new Trim_Filter($imageMeta));
+
 
                 $imageMeta->setBackup();
 
+                $size_options   = $settings['size_options'];
                 $imageMeta->clearSizes();
-
-                // TODO: Check if server memory limit can be high enough to generate all selected sizes, otherwise
-                // limit to only the woocommerce_ sizes.
-                $sizesToGenerate = $this->getSizesToGenerate();
-
                 $sameSizes = [];
 
-                foreach ($sizesToGenerate as $sizeName => $sizeData) {
+                $skipped_sizes = [];
+
+                foreach (_wp_sir_get_sizes_to_generate() as $sizeName => $sizeData) {
+
                     @set_time_limit(0);
 
+                    $fit_mode = _wp_sir_get_size_fit_mode($sizeName, $size_options);
+
+                    if ($fit_mode === 'none') {
+
+                        if (!empty($metadata['sizes'][$sizeName])) {
+                            $skipped_sizes[$sizeName] = $metadata['sizes'][$sizeName];
+                        }
+
+                        continue;
+                    }
                     // Ignore duplicated sizes.
                     $sizeHash = $sizeData['width'] . '|' . $sizeData['height'];
 
@@ -198,12 +208,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
                         continue;
                     }
 
-                    // Should force-crop the image or preserve the aspect-ratio.
-                    $preserve_aspect_ratio = filter_var($settings['preserve_aspect_ratio'], FILTER_VALIDATE_BOOLEAN);
-
                     $thumb_object = clone $image;
-                    $thumb_object = $thumb_object->filter(new Thumbnail_Filter($imageManager, $sizeData, $preserve_aspect_ratio));
-
+                    $thumb_object = $thumb_object->filter(new Thumbnail_Filter($sizeName, $sizeData, $fit_mode));
                     $thumb_path = $this->generateThumbPath($image->basePath(), $sizeData, $sizeName, $imageId);
 
                     @unlink($thumb_path);
@@ -231,13 +237,15 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
 
                 $imageMeta->markSizesRegenerated();
 
-                $this->deleteOrphanThumbnails($imageId, $metadata, $imageMeta->toArray());
+                $new_meta = $imageMeta->toArray();
+                $new_meta['sizes'] = array_merge($skipped_sizes, $new_meta['sizes']);
+                $this->deleteOrphanThumbnails($imageId, $metadata, $new_meta);
 
                 
                 Quota::consume($imageId);
                 
 
-                return $imageMeta->toArray();
+                return $new_meta;
             } catch (Invalid_Image_Meta_Exception $e) {
                 return $metadata;
             } catch (Exception $e) {
@@ -249,8 +257,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
             }
         }
 
-        private function deleteOrphanThumbnails($imageId, $oldMeta, $newMeta)
-        {
+        private function deleteOrphanThumbnails($imageId, $oldMeta, $newMeta) {
             // Old file names to delete.
             $oldFileNames = [];
 
@@ -312,8 +319,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
          * @return array
          */
 
-        private function getSizesToGenerate()
-        {
+
+        private function getSizesToGenerate() {
             $sizeNames = apply_filters('wp_sir_sizes', wp_sir_get_settings()['sizes']);
 
             $sizes = [];

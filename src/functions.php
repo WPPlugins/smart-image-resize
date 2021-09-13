@@ -3,13 +3,11 @@
 use WP_Smart_Image_Resize\Helper;
 
 if (!function_exists('wp_sir_is_woocommerce_activated')) {
-    function wp_sir_is_woocommerce_activated()
-    {
+    function wp_sir_is_woocommerce_activated() {
         return class_exists('woocommerce');
     }
 }
-function _wp_sir_get_default_sizes()
-{
+function _wp_sir_get_default_sizes() {
     return array_filter(
         get_intermediate_image_sizes(),
         function ($sizeName) {
@@ -18,7 +16,7 @@ function _wp_sir_get_default_sizes()
                     'woocommerce_single',
                     'woocommerce_thumbnail',
                     'woocommerce_gallery_thumbnail',
-                    'thumbnail',
+                    'thumbnail'
                 ]);
             } else {
                 return in_array($sizeName, ['thumbnail', 'medium', 'medium_large', 'large']);
@@ -27,6 +25,24 @@ function _wp_sir_get_default_sizes()
     );
 }
 
+function _wp_sir_get_default_settings() {
+    return [
+        'enable'                => 1,
+        'bg_color'              => '#ffffff',
+        'jpg_quality'           => 5,
+        'sizes'                 => _wp_sir_get_default_sizes(),
+        'jpg_convert'           => 0,
+        'enable_webp'           => 0,
+        'enable_trim'           => 0,
+        'trim_feather'          => 10,
+        'trim_tolerance'        => 3,
+        'processable_images'    => [
+            'post_types' => ['product'],
+            'taxonomies' => [],
+        ],
+        'size_options' => []
+    ];
+}
 if (!function_exists('wp_sir_get_settings')) {
     /**
      * Get plugin settings.
@@ -36,25 +52,9 @@ if (!function_exists('wp_sir_get_settings')) {
      * @return array
      */
 
-    function wp_sir_get_settings($context = 'read')
-    {
+    function wp_sir_get_settings($context = 'read') {
 
-        $defaults = [
-            'enable'                => 1,
-            'preserve_aspect_ratio' => true,
-            'bg_color'              => '#ffffff',
-            'jpg_quality'           => 5,
-            'sizes'                 => _wp_sir_get_default_sizes(),
-            'jpg_convert'           => 0,
-            'enable_webp'           => 0,
-            'enable_trim'           => 0,
-            'trim_feather'          => 10,
-            'trim_tolerance'        => 3,
-            'processable_images'    => [
-                'post_types' => ['product'],
-                'taxonomies' => [],
-            ],
-        ];
+        $defaults = _wp_sir_get_default_settings();
         _wp_sir_set_compat_settings();
 
         $settings = wp_parse_args(get_option('wp_sir_settings'), $defaults);
@@ -70,11 +70,23 @@ if (!function_exists('wp_sir_get_settings')) {
             if (in_array('woocommerce_single', $settings['sizes'])) {
                 $settings['sizes'][] = 'shop_single';
             }
+
             if (in_array('woocommerce_thumbnail', $settings['sizes'])) {
                 $settings['sizes'][] = 'shop_catalog';
             }
             if (in_array('woocommerce_gallery_thumbnail', $settings['sizes'])) {
                 $settings['sizes'][] = 'shop_thumbnail';
+            }
+
+            if (isset($settings['size_options']['woocommerce_single'])) {
+                $settings['size_options']['shop_single'] = $settings['size_options']['woocommerce_single'];
+            }
+            if (isset($settings['size_options']['woocommerce_thumbnail'])) {
+                $settings['size_options']['shop_catalog'] = $settings['size_options']['woocommerce_thumbnail'];
+            }
+
+            if (isset($settings['size_options']['woocommerce_gallery_thumbnail'])) {
+                $settings['size_options']['shop_thumbnail'] = $settings['size_options']['woocommerce_gallery_thumbnail'];
             }
         } else {
             $settings['sizes'] = array_filter($settings['sizes'], function ($size) {
@@ -91,8 +103,7 @@ if (!function_exists('_wp_sir_set_compat_settings')) {
     /**
      * Backward compatibility with old versions settings.
      */
-    function _wp_sir_set_compat_settings()
-    {
+    function _wp_sir_set_compat_settings() {
         $settings = get_option('wp_sir_settings') ?: [];
         if (!empty($settings)) {
             return;
@@ -125,7 +136,6 @@ if (!function_exists('_wp_sir_set_compat_settings')) {
  *
  * @return array
  */
-
 if (!function_exists('wp_sir_get_additional_sizes')) :
 
     /**
@@ -134,8 +144,7 @@ if (!function_exists('wp_sir_get_additional_sizes')) :
      * 
      * @return array
      */
-    function wp_sir_get_additional_sizes($context = 'read')
-    {
+    function wp_sir_get_additional_sizes($context = 'read') {
         $sizes = wp_get_additional_image_sizes();
 
         foreach (['thumbnail', 'medium', 'medium_large', 'large'] as $name) {
@@ -147,9 +156,9 @@ if (!function_exists('wp_sir_get_additional_sizes')) :
 
         foreach ($sizes as $name => $size_data) {
 
-            if ((int)$size_data['width'] === 0 || (int)$size_data['width'] === 9999) {
+            if ((int)$size_data['width'] === 0 || (int)$size_data['width'] >= 9999) {
                 $sizes[$name]['width'] = (int)$size_data['height'];
-            } elseif ((int)$size_data['height'] === 0 || (int)$size_data['height'] === 9999) {
+            } elseif ((int)$size_data['height'] === 0 || (int)$size_data['height'] >= 9999) {
                 $sizes[$name]['height'] = (int)$size_data['width'];
             }
         }
@@ -169,11 +178,20 @@ if (!function_exists('wp_sir_get_additional_sizes')) :
             unset($sizes['shop_catalog']);
             unset($sizes['shop_thumbnail']);
         }
+        $order = [
+            'woocommerce_thumbnail', 'woocommerce_single', 'woocommerce_gallery_thumbnail',
+            'shop_catalog', 'shop_single', 'shop_thumbnail', 'thumbnail', 'medium', 'medium_large', 'large'
+        ];
 
-        uksort($sizes, function ($a, $b) {
-            return strpos($a, 'woocommerce_') < $b && strpos($a, 'shop_') < $b;
-        });
+        $sorted_sizes = [];
+        foreach ($order as $size_name) {
+            if (isset($sizes[$size_name])) {
+                $sorted_sizes[$size_name] = $sizes[$size_name];
+                unset($sizes[$size_name]);
+            }
+        }
 
+        $sizes = $sorted_sizes + $sizes;
         return apply_filters('wp_sir_registered_sizes', $sizes);
     }
 endif;
@@ -189,16 +207,31 @@ if (!function_exists('wp_sir_get_size_dimensions')) :
      *
      * @return array|null
      */
-    function wp_sir_get_size_dimensions($size_name)
-    {
-        $all_sizes = wp_sir_get_additional_sizes();
-
-        if( isset( $all_sizes[$size_name] ) ){
-            return  $all_sizes[$size_name];
+    function wp_sir_get_size_dimensions($name, $size_options  = null) {
+        $size_data = null;
+        if (!$size_options) {
+            $size_options = wp_sir_get_settings()['size_options'];
         }
 
-        return null;
+        $registered_sizes = wp_sir_get_additional_sizes();
 
+        if (
+            !empty($registered_sizes[$name])
+            && !empty($registered_sizes[$name]['width'])
+            && !empty($registered_sizes[$name]['height'])
+        ) {
+            $size_data = $registered_sizes[$name];
+        }
+
+        if (!empty($size_options[$name]['width'])) {
+            $size_data['width'] = (int)$size_options[$name]['width'];
+        }
+
+        if (!empty($size_options[$name]['height'])) {
+            $size_data['height'] = (int)$size_options[$name]['height'];
+        }
+
+        return $size_data;
     }
 endif;
 
@@ -207,8 +240,7 @@ endif;
  *
  * @return array
  */
-function wp_sir_get_processable_post_types()
-{
+function wp_sir_get_processable_post_types() {
     $processable_post_types = (array)wp_sir_get_settings()['processable_images']['post_types'];
 
     $processable_post_types = (array)apply_filters('wp_sir_resize_post_type', 'product', $processable_post_types);
@@ -231,13 +263,11 @@ if (!function_exists('wp_sir_is_processable')) {
      * @return bool
      */
 
-    function wp_sir_is_processable($attachment_id)
-    {
+    function wp_sir_is_processable($attachment_id) {
         return apply_filters('wp_sir_is_attached_to', _wp_sir_is_processable($attachment_id), $attachment_id);
     }
 
-    function _wp_sir_is_processable($attachment_id)
-    {
+    function _wp_sir_is_processable($attachment_id) {
         global $wpdb;
 
         // Starting 1.4.0 processed images are marked with `_processed_at` meta.
@@ -310,8 +340,7 @@ if (!function_exists('wp_sir_is_processable')) {
      */
 
     if (!function_exists('wp_sir_get_processable_taxonomies')) {
-        function wp_sir_get_processable_taxonomies()
-        {
+        function wp_sir_get_processable_taxonomies() {
             // Get selected taxonomies.
             $taxonomies = wp_sir_get_settings()['processable_images']['taxonomies'];
 
@@ -331,8 +360,7 @@ if (!function_exists('wp_sir_is_processable')) {
          *
          * @todo Other taxonomies will be added in the future including "pwb-brand" (Perfect WooCommerce Brands plugin).
          */
-        function wp_sir_is_term_image($attachment_id)
-        {
+        function wp_sir_is_term_image($attachment_id) {
             if (!apply_filters('wp_sir_enable_category_image', true)) {
                 return false;
             }
@@ -381,8 +409,7 @@ if (!function_exists('wp_sir_is_processable')) {
      * @return bool
      * @todo Use screen `async-upload` instead.
      */
-    function wp_sir_is_attachment_upload()
-    {
+    function wp_sir_is_attachment_upload() {
         $upload_attachment = filter_input(INPUT_POST, 'action', FILTER_SANITIZE_STRING);
 
         return 'upload-attachment' === $upload_attachment || isset($_POST['post_id']);
@@ -391,8 +418,7 @@ if (!function_exists('wp_sir_is_processable')) {
     /**
      * @todo test
      */
-    function wp_sir_is_product_image_rest_upload()
-    {
+    function wp_sir_is_product_image_rest_upload() {
         $route = wp_sir_maybe_get_rest_route();
 
         if (empty($route)) {
@@ -414,13 +440,11 @@ if (!function_exists('wp_sir_is_processable')) {
      *
      * @see _wp_sir_is_frontend_upload()
      */
-    function wp_sir_is_frontend_upload()
-    {
+    function wp_sir_is_frontend_upload() {
         return apply_filters('wp_sir_doing_frontend_upload', _wp_sir_is_frontend_upload());
     }
 
-    function _wp_sir_is_frontend_upload()
-    {
+    function _wp_sir_is_frontend_upload() {
         // Upload request ?
         if (!wp_sir_is_attachment_upload()) {
             return false;
@@ -445,13 +469,11 @@ if (!function_exists('wp_sir_is_processable')) {
         /**
          * @see https://developer.wordpress.org/reference/functions/wp_doing_ajax/
          */
-        function wp_doing_ajax()
-        {
+        function wp_doing_ajax() {
             apply_filters('wp_doing_ajax', defined('DOING_AJAX') && DOING_AJAX);
         }
     }
-    function wp_sir_is_dokan_frontend_upload()
-    {
+    function wp_sir_is_dokan_frontend_upload() {
 
         // Not through the admin interface.
         if (Helper::is_referer('/wp-admin/')) {
@@ -470,8 +492,7 @@ if (!function_exists('wp_sir_is_processable')) {
     /**
      * Determine whether image is uploaded through media libray.
      */
-    function wp_sir_is_media_library_upload()
-    {
+    function wp_sir_is_media_library_upload() {
         if (!apply_filters('wp_sir_process_media_library_upload', false)) {
             return false;
         }
@@ -506,8 +527,7 @@ if (!function_exists('wp_sir_is_processable')) {
      *
      * @return false|string
      */
-    function wp_sir_maybe_get_rest_route()
-    {
+    function wp_sir_maybe_get_rest_route() {
         if (!isset($GLOBALS['wp']) || !is_object($GLOBALS['wp']) || !isset($GLOBALS['wp']->query_vars['rest_route'])) {
             return false;
         }
@@ -528,8 +548,7 @@ if (!function_exists('wp_sir_is_processable')) {
      *
      * @return bool
      */
-    function wp_sir_is_post_image_upload($attachment_id)
-    {
+    function wp_sir_is_post_image_upload($attachment_id) {
         $processable_post_types = wp_sir_get_processable_post_types();
 
         // Uploaded trough media library?
@@ -557,8 +576,7 @@ if (!function_exists('wp_sir_is_processable')) {
         return in_array('product', $processable_post_types, true) && wp_sir_is_product_image_rest_upload();
     }
 
-    function _wp_sir_is_uploading_term_image($taxonomies)
-    {
+    function _wp_sir_is_uploading_term_image($taxonomies) {
         // Uploading through Media Library.
         if (!wp_sir_is_attachment_upload()) {
             return false;
@@ -589,8 +607,7 @@ if (!function_exists('wp_sir_is_processable')) {
         return in_array($params['taxonomy'], $taxonomies, true);
     }
 
-    function wp_sir_is_term_image_upload()
-    {
+    function wp_sir_is_term_image_upload() {
         if (!apply_filters('wp_sir_enable_category_image', true)) {
             return false;
         }
@@ -618,8 +635,7 @@ if (!function_exists('wp_sir_is_processable')) {
          * Return true if ImageMagick is installed on the server.
          * @deprecated
          */
-        function wp_sir_is_imagick_installed()
-        {
+        function wp_sir_is_imagick_installed() {
             return extension_loaded('imagick') && class_exists('Imagick');
         }
     }
@@ -630,15 +646,13 @@ if (!function_exists('wp_sir_is_processable')) {
          * @return bool
          * @deprecated
          */
-        function wp_sir_is_webp_installed()
-        {
+        function wp_sir_is_webp_installed() {
             return function_exists('imagewebp');
         }
     }
 
     if (!function_exists('wp_sir_regen_thumb_active')) {
-        function wp_sir_regen_thumb_active()
-        {
+        function wp_sir_regen_thumb_active() {
             return in_array(
                 'regenerate-thumbnails/regenerate-thumbnails.php',
                 apply_filters('active_plugins', get_option('active_plugins'))
@@ -650,8 +664,7 @@ if (!function_exists('wp_sir_is_processable')) {
 
 if (!function_exists('wp_sir_is_product_category_image_rest_upload')) {
 
-    function wp_sir_is_product_category_image_rest_upload()
-    {
+    function wp_sir_is_product_category_image_rest_upload() {
         if (!function_exists('wp_sir_maybe_get_rest_route')) {
             return false;
         }
@@ -669,4 +682,55 @@ if (!function_exists('wp_sir_is_product_category_image_rest_upload')) {
 
         return in_array($route, $processable_routes);
     }
+}
+
+
+/**
+ * @access private
+ * @internal
+ */
+function _wp_sir_get_sizes_to_generate() {
+    $sizeNames = apply_filters('wp_sir_sizes', wp_sir_get_settings()['sizes']);
+
+    $size_options = wp_sir_get_settings()['size_options'];
+
+    $sizes = [];
+
+    foreach ($sizeNames as $sizeName) {
+        $size = wp_sir_get_size_dimensions($sizeName, $size_options);
+
+        if (!empty($size)) {
+            $sizes[$sizeName] = $size;
+        }
+    }
+
+    if (!apply_filters('wp_sir_enable_hd_sizes', false)) {
+        unset($sizes['2048x2048']);
+        unset($sizes['1536x1536']);
+    }
+
+    return apply_filters('wp_sir_sizes', $sizes);
+}
+
+
+/**
+ * 
+ * Return the resize fit mode for the given size.
+ * 
+ * @access private 
+ * @internal
+ */
+function _wp_sir_get_size_fit_mode($size_name, $size_options = []) {
+    if (empty($size_options)) {
+        $size_options = wp_sir_get_settings()['size_options'];
+    }
+
+    if (
+        !empty($size_options[$size_name]['fit_mode'])
+        && in_array($fit_mode = $size_options[$size_name]['fit_mode'], ['contain', 'cover', 'none'])
+    ) {
+        return $fit_mode;
+    }
+
+    return 'contain';
 }

@@ -9,10 +9,8 @@ use WP_Smart_Image_Resize\Image_Filters\CreateWebP_Filter;
 use WP_Smart_Image_Resize\Image_Manager;
 use WP_Smart_Image_Resize\Image_Meta;
 
-class Image_Source extends Base_Filter
-{
-    public function listen()
-    {
+class Image_Source extends Base_Filter {
+    public function listen() {
 
         global $wp_version;
 
@@ -22,14 +20,41 @@ class Image_Source extends Base_Filter
         }
         add_filter('wp_calculate_image_srcset', [$this, 'fix_srcset_subsize_overwritten_by_fullsize'], 10, 5);
         add_filter('wp_get_attachment_image_attributes', [$this, 'flatsome_use_thumbnail_in_lazyload']);
+        add_filter('wp_calculate_image_srcset', [$this, 'remove_srcset_mixed_fit_mode'], PHP_INT_MAX, 5);
+    }
+
+    function remove_srcset_mixed_fit_mode($sources, $size_array, $image_src, $image_meta, $image_id) {
+
+        if (!apply_filters('wp_sir_remove_srcset_mixed_fit_mode', true)) {
+            return $sources;
+        }
+
+        if (!isset($image_meta['_processed_at'])) {
+            return $sources;
+        }
+
+        $has_mixed_fit_modes = wp_cache_get('has_mixed_fit_modes', 'wp_sir');
+
+        if (empty($has_mixed_fit_modes)) {
+            $size_options = wp_sir_get_settings()['size_options'];
+            $sizes = _wp_sir_get_sizes_to_generate();
+            $size_options = array_filter($size_options, function ($size_name) use ($sizes) {
+                return isset($sizes[$size_name]);
+            }, ARRAY_FILTER_USE_KEY);
+
+            $fit_modes = array_column($size_options, 'fit_mode');
+            $has_mixed_fit_modes = count(array_unique($fit_modes)) === 1 ? 'no' : 'yes';
+            wp_cache_add('has_mixed_fit_modes', $has_mixed_fit_modes, 'wp_sir');
+        }
+
+        return $has_mixed_fit_modes  === 'yes' ? false : $sources;
     }
 
     /**
      * This function will replace the data-src with the main image src.
      * 
      */
-    function flatsome_use_thumbnail_in_lazyload($attr)
-    {
+    function flatsome_use_thumbnail_in_lazyload($attr) {
 
         if (!apply_filters('wp_sir_flatsome_use_thumbnail_in_lazyload', true)) {
             return $attr;
@@ -52,8 +77,7 @@ class Image_Source extends Base_Filter
         return $attr;
     }
 
-    function fix_srcset_subsize_overwritten_by_fullsize($sources, $size_array, $image_src, $image_meta, $image_id)
-    {
+    function fix_srcset_subsize_overwritten_by_fullsize($sources, $size_array, $image_src, $image_meta, $image_id) {
 
         // Verify if the meta is valid.
         if (!is_array($image_meta) || empty($image_meta) || empty($image_meta['sizes'])) {
@@ -101,8 +125,7 @@ class Image_Source extends Base_Filter
      * 
      * @return string
      */
-    public function force_thumbnail_size($size, $post_id)
-    {
+    public function force_thumbnail_size($size, $post_id) {
         // Let developers bypass this filter.
         if (!apply_filters('wp_sir_force_thumbnail_size', true)) {
             return $size;

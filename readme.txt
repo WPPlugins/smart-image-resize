@@ -1,7 +1,7 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
-Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, aspect ratio image, unwanted image size, fit image, fit image size, fit image dimensions, insert watermark, image white space, image empty space
+Tags: uniform images,same image size,woocommerce image resize,different image size,product image resize, image crop, image cut-off, resize image, fix image crop,photo resize,image crop, resize image without cropping, image resize, resize thumbnails
 Requires at least: 4.0
 Tested up to: 5.8
 WC requires at least: 3.0
@@ -9,7 +9,7 @@ WC tested up to: 5.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.5.4
+Stable tag: 1.6.1
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -112,6 +112,25 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.6.1 =
+
+* Add the ability to custom woocommerce default sizes.
+* Stability improvement
+
+= 1.6.0 =
+
+* Add the ability to specify the resize fit mode for each size. 
+* Stability improvement
+
+= 1.5.5.1 =
+
+* Stability improvement
+
+= 1.5.5 =
+
+* Fix color issue with some CMYK images.
+* Fix faded images in some Imagick installs.
 
 = 1.5.4 =
 
@@ -411,6 +430,6 @@ Improve stability
 
  == Upgrade Notice ==
 
-  = 1.5.0 =
+  = 1.6.0 =
 
-* You can now easily determine which images have been processed in the Media Library by applying the filters "Smart Resize: Processed" and "Smart Resize: Not processed".
+* Added the ability to use a specific resizing mode for each size.
