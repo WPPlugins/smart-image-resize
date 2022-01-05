@@ -1,15 +1,15 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
-Tags: uniform images,same image size,woocommerce image resize,different image size,product image resize, image crop, image cut-off, resize image, fix image crop,photo resize,image crop, resize image without cropping, image resize, resize thumbnails
+Tags: image resize,uniform images,same size,woocommerce image resize,different image size,product image resize, image crop, image cut-off, resize image, fix image crop,photo resize,image crop, without cropping, image resize, resize thumbnails
 Requires at least: 4.0
 Tested up to: 5.8
 WC requires at least: 3.0
-WC tested up to: 5.6
+WC tested up to: 6.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -38,7 +38,7 @@ Make WooCommerce product images the same size and uniform without cropping. No m
 
 - **🚀 Use WebP Images:** Speed up page load by reduce image file up to 90% while still providing transparency and the same quality.
 
-- **🔒Insert watermark (coming soon):** Insert logo, name, SKU, and other info on all images, attracting new potential customers through search engines, and keep images safe from unauthorized use (especially if you sell digital products or if you want to keep the copyright safe for the images you publish online such as photos, pictures, comic strips, etc.)
+- **🔒Insert watermark (beta):** Insert logo, name, SKU, and other info on all images, attracting new potential customers through search engines, and keep images safe from unauthorized use (especially if you sell digital products or if you want to keep the copyright safe for the images you publish online such as photos, pictures, comic strips, etc.)
 - **👨‍💻 Get priority support:**
 Get faster chat and email support.
 
@@ -112,6 +112,12 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.6.2 =
+
+* Use another image processor as fallback when current one doesn't support WebP.
+* Fix WebP Images not served in Ajax responses
+* Fix an issue with default image processor when Imagick doesn't support WebP. 
 
 = 1.6.1 =
 

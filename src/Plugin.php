@@ -2,6 +2,8 @@
 
 namespace WP_Smart_Image_Resize;
 
+use WP_Smart_Image_Resize\Utilities\Env;
+
 /*
  * Class WP_Smart_Image_Resize\Plugin
  *
@@ -34,6 +36,9 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
             $this->define_hooks();
             $this->load_dependencies();
             $this->maybe_upgrade();
+            if (Env::browser_supposts_webp()) {
+                setcookie('_http_accept:image/webp', '1');
+            }
         }
 
         function maybe_upgrade() {
@@ -168,6 +173,10 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
             require_once WP_SIR_DIR . 'src/Utilities/Backup.php';
             require_once WP_SIR_DIR . 'src/Admin.php';
             require_once WP_SIR_DIR . 'src/Media_Library.php';
+
+            /* LITE-ONLY: START */
+            require_once WP_SIR_DIR . 'src/class-plugin-review-request-notice.php';
+	        /* LITE-ONLY: END */
 
             if (extension_loaded('fileinfo')) {
                 Image_Editor::get_instance()->run();

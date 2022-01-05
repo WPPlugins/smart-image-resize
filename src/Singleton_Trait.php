@@ -19,7 +19,7 @@ trait Singleton_Trait
      *
      * @since 1.0.0
      *
-     * @return object
+     * @return $this
      */
     public static function instance() {
         if ( is_null(self::$instance)) {
