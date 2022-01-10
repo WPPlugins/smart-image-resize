@@ -70,3 +70,21 @@ function is_woocommerce_size($size_name) {
         true
     );
 }
+
+function is_imagick_image($image){
+    return is_object($image) && $image instanceof \Imagick;
+}
+function is_gd_image($image) {
+
+    if (function_exists('\is_gd_image')) {
+        return \is_gd_image($image);
+    }
+
+    if ( (is_resource($image) && get_resource_type($image) === 'gd')
+        || (is_object($image) && $image instanceof \GdImage)
+    ) {
+        return true;
+    }
+
+    return false;
+}

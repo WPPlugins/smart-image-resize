@@ -7,6 +7,7 @@ use WP_Smart_Image_Resize\Exceptions\Invalid_Image_Meta_Exception;
 use WP_Smart_Image_Resize\Image_Filters\Thumbnail_Filter;
 use WP_Smart_Image_Resize\Image_Filters\Trim_Filter;
 use WP_Smart_Image_Resize\Image_Filters\CreateWebP_Filter;
+use WP_Smart_Image_Resize\Image_Filters\Watermark_Filter;
 use WP_Smart_Image_Resize\Utilities\File;
 
 /*
@@ -138,6 +139,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
          */
 
         public function processImage($metadata, $imageId) {
+
+
             try {
 
                 // Get global settings.
@@ -177,10 +180,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
 
                 $image->filter(new Trim_Filter($imageMeta));
 
-
                 $imageMeta->setBackup();
 
-                $size_options   = $settings['size_options'];
                 $imageMeta->clearSizes();
                 $sameSizes = [];
 
@@ -189,8 +190,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
                 foreach (_wp_sir_get_sizes_to_generate() as $sizeName => $sizeData) {
 
                     @set_time_limit(0);
-
-                    $fit_mode = _wp_sir_get_size_fit_mode($sizeName, $size_options);
+                    $fit_mode = _wp_sir_get_size_fit_mode($sizeName);
 
                     if ($fit_mode === 'none') {
 
@@ -210,6 +210,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
 
                     $thumb_object = clone $image;
                     $thumb_object = $thumb_object->filter(new Thumbnail_Filter($sizeName, $sizeData, $fit_mode));
+                    
+                    
                     $thumb_path = $this->generateThumbPath($image->basePath(), $sizeData, $sizeName, $imageId);
 
                     @unlink($thumb_path);
@@ -249,10 +251,21 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
             } catch (Invalid_Image_Meta_Exception $e) {
                 return $metadata;
             } catch (Exception $e) {
-                wp_send_json_error([
-                    'message' => "Smart Image Resize: {$e->getMessage()}",
-                ]);
-
+                
+                if(defined('WP_CLI') && WP_CLI) {
+                    $msg = "Smart Image Resize: " . $e->getMessage();
+                    
+                    if(!empty($metadata['file'])){
+                        $msg .= " (Path: " . $metadata['file'] . ", ID: " . $imageId . ")";
+                    }
+                    
+                    \WP_CLI::warning($msg);
+                }else{
+                    wp_send_json_error([
+                        'message' => "Smart Image Resize: " . $e->getMessage()
+                    ]);
+                }
+              
                 return $metadata;
             }
         }

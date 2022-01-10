@@ -4,6 +4,7 @@ namespace Intervention\Image\Imagick\Commands;
 
 use Intervention\Image\Commands\AbstractCommand;
 use Intervention\Image\Imagick\Color;
+use WP_Smart_Image_Resize\Utilities\Env;
 
 class TrimCommand extends AbstractCommand {
     /**
@@ -18,70 +19,34 @@ class TrimCommand extends AbstractCommand {
         $tolerance = $this->argument(2)->type('numeric')->value(0);
         $feather = $this->argument(3)->type('numeric')->value(0);
 
-        $width = $image->getWidth();
-        $height = $image->getHeight();
-
-        // define borders to trim away
-        if (is_null($away)) {
-            $away = ['top', 'right', 'bottom', 'left'];
-        } elseif (is_string($away)) {
-            $away = [$away];
-        }
-
-        // lower border names
-        foreach ($away as $key => $value) {
-            $away[$key] = strtolower($value);
-        }
-
-        // trim on clone to get only coordinates
         $trimed = clone $image->getCore();
 
-        // trim image
         $trimed->trimImage(65850 / 100 * $tolerance);
+        $trimed->setImagePage(0, 0, 0, 0);
 
-        // get coordinates of trim
-        $imagePage = $trimed->getImagePage();
-        list($crop_x, $crop_y) = [$imagePage['x'], $imagePage['y']];
-
-        list($crop_width, $crop_height) = [$trimed->width, $trimed->height];
-
-        // adjust settings if right should not be trimed
-        if (!in_array('right', $away)) {
-            $crop_width = $crop_width + ($width - ($width - $crop_x));
-        }
-
-        // adjust settings if bottom should not be trimed
-        if (!in_array('bottom', $away)) {
-            $crop_height = $crop_height + ($height - ($height - $crop_y));
-        }
-
-        // adjust settings if left should not be trimed
-        if (!in_array('left', $away)) {
-            $crop_width = $crop_width + $crop_x;
-            $crop_x = 0;
-        }
-
-        // adjust settings if top should not be trimed
-        if (!in_array('top', $away)) {
-            $crop_height = $crop_height + $crop_y;
-            $crop_y = 0;
-        }
-
-        // add feather
         if ($feather) {
-            $feather_x = min($feather, max(0, (($height - ($crop_height + $crop_y)) / 2)));
-            $feather_y = min($feather, max(0, (($width - ($crop_width + $crop_x)) / 2)));
-            $crop_width = min($width, ($crop_width + $feather_x * 2));
-            $crop_height = min($height, ($crop_height + $feather_y * 2));
-            $crop_x = max(0, ($crop_x - $feather_x));
-            $crop_y = max(0, ($crop_y - $feather_y));
-            $image->getCore()->cropImage($crop_width, $crop_height, $crop_x, $crop_y);
-            $image->getCore()->setImagePage(0, 0, 0, 0);
-            $trimed->destroy();
-        } else {
-            $trimed->setImagePage(0, 0, 0, 0);
-            $image->setCore($trimed);
+
+            $color = maybe_hash_hex_color(strtolower(wp_sir_get_settings()['bg_color']));
+
+            if (empty($color) && is_callable(array($trimed, 'getImageAlphaChannel')) &&  !$trimed->getImageAlphaChannel()) {
+                $color = 'white';
+            }
+
+            $color = !empty($color) ? new \ImagickPixel($color) : new \ImagickPixel('none');
+
+            $image_w = $trimed->getImageWidth();
+            $image_h = $trimed->getImageHeight();
+            $canvas_w = $image_w + $feather;
+            $canvas_h = $image_h + $feather;
+            $x = -max(0, ($canvas_w - $image_w) / 2);
+            $y = -max(0, ($canvas_h - $image_h) / 2);
+
+            $trimed->setImageBackgroundColor($color);
+            $trimed->extentImage($canvas_w, $canvas_h, $x, $y);
+            $trimed = $trimed->mergeImageLayers(\Imagick::LAYERMETHOD_FLATTEN);
         }
+
+        $image->setCore($trimed);
 
         return true;
     }

@@ -7,8 +7,6 @@ use Intervention\Image\Exception\NotReadableException;
 use Intervention\Image\Exception\NotSupportedException;
 use Intervention\Image\Image;
 
-use function WP_Smart_Image_Resize\is_clear_color;
-
 class Decoder extends AbstractDecoder {
     /**
      * Initiates new image from path in filesystem.
@@ -29,6 +27,7 @@ class Decoder extends AbstractDecoder {
         try {
 
             if ($core->getImageColorspace() === \Imagick::COLORSPACE_CMYK) {
+
                 try {
                     $has_icc_profile = (bool) $core->getImageProfile('icc');
                 } catch (\ImagickException $e) {
@@ -38,17 +37,19 @@ class Decoder extends AbstractDecoder {
                 if (!$has_icc_profile) {
                     $core->profileImage('icc', file_get_contents(__DIR__ . '/USWebUncoated.icc'));
                 }
-                $core->profileImage('icc', file_get_contents(__DIR__ . '/sRGB_IEC61966-2-1.icc'));
+
+                $core->profileImage('icc', file_get_contents(__DIR__ . '/sRGB_IEC61966-2-1_black_scaled.icc'));
+
                 $core->setColorspace(\Imagick::COLORSPACE_RGB);
             }
-
+        
             $type = defined('\Imagick::IMGTYPE_TRUECOLORALPHA') ? \Imagick::IMGTYPE_TRUECOLORALPHA : (defined('\Imagick::IMGTYPE_TRUECOLORMATTE') ? \Imagick::IMGTYPE_TRUECOLORMATTE : 7);
             $core->setType($type);
+
         } catch (\Exception $e) {
-            /* Profile failed to apply  */
+           $core->transformImageColorspace(\Imagick::COLORSPACE_SRGB);
         }
 
-        // build image
         $image = $this->initFromImagick($core);
         $image->setFileInfoFromPath($path);
 

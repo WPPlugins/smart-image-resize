@@ -416,3 +416,8 @@ body[class*="_page_wp-smart-image-resize"] #tiptip_content,
   padding: 0.618em 1em;
   box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
 }
+
+
+.wpsirSettingsContainer .form-table > tbody> tr > th{
+  max-width: 150px;
+}

@@ -16,7 +16,10 @@ function _wp_sir_get_default_sizes() {
                     'woocommerce_single',
                     'woocommerce_thumbnail',
                     'woocommerce_gallery_thumbnail',
-                    'thumbnail'
+                    'thumbnail',
+                    'medium',
+                    'medium_large',
+                    'large'
                 ]);
             } else {
                 return in_array($sizeName, ['thumbnail', 'medium', 'medium_large', 'large']);
@@ -40,7 +43,16 @@ function _wp_sir_get_default_settings() {
             'post_types' => ['product'],
             'taxonomies' => [],
         ],
-        'size_options' => []
+        'size_options' => [],
+        'enable_watermark'=> 0,
+        'watermark_size'=>50,
+        'watermark_image'=>0,
+        'watermark_position'=>'center',
+        'watermark_opacity'=> 50,
+        'watermark_offset'=>[
+            'y'=> 0,
+            'x'=> 0
+        ]
     ];
 }
 if (!function_exists('wp_sir_get_settings')) {
@@ -720,17 +732,10 @@ function _wp_sir_get_sizes_to_generate() {
  * @access private 
  * @internal
  */
-function _wp_sir_get_size_fit_mode($size_name, $size_options = []) {
-    if (empty($size_options)) {
-        $size_options = wp_sir_get_settings()['size_options'];
-    }
+function _wp_sir_get_size_fit_mode($size_name) {
+    $size_options = wp_sir_get_settings()['size_options'];
 
-    if (
-        !empty($size_options[$size_name]['fit_mode'])
-        && in_array($fit_mode = $size_options[$size_name]['fit_mode'], ['contain', 'cover', 'none'])
-    ) {
-        return $fit_mode;
-    }
+    return empty($size_options[$size_name]['fit_mode'])
+           || $size_options[$size_name]['fit_mode'] === 'contain' ? 'contain' : 'none';
 
-    return 'contain';
 }

@@ -4,6 +4,7 @@ namespace WP_Smart_Image_Resize\Image_Filters;
 
 use Intervention\Image\Filters\FilterInterface;
 use \Intervention\Image\Image;
+use WP_Smart_Image_Resize\Utilities\Env;
 
 use function WP_Smart_Image_Resize\position_to_coords;
 
@@ -50,8 +51,15 @@ class Thumbnail_Filter implements FilterInterface {
 
             // Set the canvas color.
             $color = maybe_hash_hex_color(strtolower(wp_sir_get_settings()['bg_color']));
+
+            // Backward compat with Imagick 6.x
+            if (version_compare(Env::getImagickVersion(), '7', '<')) {
+                if (empty($color) && is_callable(array($image->getCore(), 'getImageAlphaChannel')) && !$image->getCore()->getImageAlphaChannel()) {
+                    $color = 'white';
+                }
+            }
+
             $color = !empty($color) ? new \ImagickPixel($color) : new \ImagickPixel('none');
-            
             $image->getCore()->setImageBackgroundColor($color);
 
             // Get the original image width/height dimensions.

@@ -14,6 +14,10 @@ class Custom_Sizes extends Base_Filter {
         }
 
         $settings = wp_sir_get_settings();
+
+        if (! $settings['enable']) {
+            return;
+        }
         $wc_sizes = ['single', 'thumbnail', 'gallery_thumbnail'];
         foreach ($wc_sizes as $size_name) {
             if (in_array('woocommerce_' . $size_name, $settings['sizes'], true) && !empty($settings['size_options']['woocommerce_' . $size_name])) {

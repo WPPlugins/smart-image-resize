@@ -2,6 +2,8 @@
 
 namespace WP_Smart_Image_Resize;
 
+use ActionScheduler_Store;
+use WP_Smart_Image_Editor\Background_Process_On_Post_Save;
 use WP_Smart_Image_Resize\Quota;
 use WP_Smart_Image_Resize\Utilities\Env;
 
@@ -39,6 +41,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             // Show Woocommerce not installed notice.
             add_action('admin_notices', [$this, 'fileinfo_not_enabled']);
             add_action('admin_notices', [$this, 'phpversion_not_supported']);
+            add_action('admin_notices', [$this, 'show_background_processing_notice']);
 
             
             add_action('admin_notices', [$this, 'quota_exceeding_soon']);
@@ -55,6 +58,45 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
 
             add_filter('admin_footer_text', [$this, 'admin_footer_text']);
         }
+
+        public function show_background_processing_notice(){
+            if(! apply_filters('wp_sir_show_background_processing_notice', true)){
+                return;
+            }
+
+            if(! apply_filters('wp_sir_allow_background_processing', true)){
+                return;
+            }
+            if(! function_exists('\as_has_scheduled_action') || ! function_exists('\as_get_scheduled_actions')){
+                return;
+            }
+
+            if (\as_has_scheduled_action(Background_Process_On_Post_Save::JOB_HOOK, null, Background_Process_On_Post_Save::JOB_GROUP)) {
+                
+                $args = [
+                    'hook' => Background_Process_On_Post_Save::JOB_HOOK,
+                    'group' => Background_Process_On_Post_Save::JOB_GROUP,
+                    'status' => ActionScheduler_Store::STATUS_PENDING,
+                    'per_page'=> -1
+                ];
+
+                $count_pending_images = count(as_get_scheduled_actions($args, 'ids'));
+
+                if($count_pending_images > 1){
+                  $pending_message =   '<i>( '.$count_pending_images.' images remaining )</i>';
+                }elseif($count_pending_images === 1){
+                   $pending_message =  '<i>( 1 image remaining )</i>';
+                }else{
+                   $pending_message =  '<i style="color:green">All done!</i>';
+                }
+
+                ?>
+<div class="notice notice-info is-dismissible">
+                    <p><b>Smart Image  Resize:</b> Processing recently uploaded images in the background. This may take a little while, so please be patient. <?php echo $pending_message; ?></p>
+                </div>
+<?php } 
+        }
+        
 
         function quota_exceeding_soon() {
             if (Quota::is_exceeding_soon()) { ?>
@@ -124,6 +166,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
                 'jpg_convert' => 0,
                 'enable_webp' => 0,
                 'enable_trim' => 0,
+                'enable_watermark' => 0,
             ];
 
             if (isset($newval['processable_images']['taxonomies'])) {
@@ -239,8 +282,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
                 'wp_sir_settings_general'
             );
 
-            // Register `Background Color` field.
-            add_settings_field(
+               // Register `Background Color` field.
+               add_settings_field(
                 'wp_sir_settings_bg_color',
                 'Background Color',
                 [$this, 'settings_field_bg_color'],
@@ -248,6 +291,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
                 'wp_sir_settings_general'
             );
 
+
+         
             // Register `Image Compression` field.
             add_settings_field(
                 'wp_sir_settings_image_quality',
@@ -296,6 +341,91 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
                 </p>
             </div>
 
+        <?php
+        }
+
+        function settings_field_watermark() {
+            $settings = \wp_sir_get_settings(); ?>
+            <label for="wp-sir-enable-watermark">
+                <input type="checkbox" name="wp_sir_settings[enable_watermark]"  <?php checked($settings['enable_watermark'], 1); ?> id="wp-sir-enable-watermark" class="wp-sir-as-toggle" value="1" />
+            </label>
+            <div  class="wp-sir-watermark-settings" style="display:<?php echo $settings['enable_watermark'] ? 'flex': 'none' ?>">
+           <div style="padding-right: 20px;">
+               
+           <div style="margin-top:10px">
+                 Watermark <button type="button"  class="button button-small"  style="margin-top:-3px !important" id="wp-sir-open-media-uploader">Select/upload image</button> 
+                <input type="hidden" name="wp_sir_settings[watermark_image]" value="<?php echo $settings['watermark_image'] ?>"
+                <?php if(!empty($settings['watermark_image'])) :
+                $wm = wp_get_attachment_image_src($settings['watermark_image'], 'full');
+                $size=json_encode(['w'=> $wm[1], 'h'=> $wm[2]]);
+                ?>
+                    data-size='<?php echo $size ?>'
+                    <?php endif; ?>
+                >
+                </div>
+            <div  style="margin-top:10px">
+            Size
+            <input name="wp_sir_settings[watermark_size]" class="wp-sir-watermark-size" type="hidden" value="<?php echo $settings['watermark_size']; ?>" />
+            <div class="wp-sir-watermark-size-slider" style="width:300px" data-input="wp-sir-watermark-size">
+                <div class="wp-sir-watermark-size-slider-handler ui-slider-handle ppsir-slider-handle"></div>
+            </div>
+        <p class="description">
+            The watermark will be proportionally scaled.
+        </p>    
+        </div>
+          
+            <div  style="margin-top:10px">
+                    Opacity
+            <input name="wp_sir_settings[watermark_opacity]" class="wp-sir-watermark-opacity" type="hidden" value="<?php echo $settings['watermark_opacity']; ?>" />
+            <div class="wp-sir-watermark-opacity-slider" style="width:300px" data-input="wp-sir-watermark-opacity">
+                <div class="wp-sir-watermark-opacity-slider-handler ui-slider-handle ppsir-slider-handle"></div>
+            </div>
+            </div>
+            <div   style="margin-top:10px">
+
+            <label for="wp-sir-watermark-position">
+            Position <select name="wp_sir_settings[watermark_position]" id="wp-sir-watermark-position" >
+                 <option value="top-left" <?php selected($settings['watermark_position'], 'top-left') ?>>Top left</option>
+                <option value="top-right" <?php selected($settings['watermark_position'], 'top-right') ?>>Top right</option>
+                <option value="center" <?php selected($settings['watermark_position'], 'center') ?>>Center</option>
+                <option value="bottom-left" <?php selected($settings['watermark_position'], 'bottom-left') ?>>Bottom left</option>
+                <option value="bottom-right" <?php selected($settings['watermark_position'], 'bottom-right') ?>>Bottom right</option>
+               
+            </select>
+            </label>
+            </div>
+
+           <div class=""  style="margin-top:10px">
+           <label for="wp-sir-watermark-position">
+            Offset X
+            <input type="number" min="0" id="wp-sir-watermark-offset-x" name="wp_sir_settings[watermark_offset][x]" style="width:70px" value="<?php echo $settings['watermark_offset']['x'] ?>">
+            </label>
+
+            <label for="wp-sir-watermark-position">
+                Offset Y
+            <input type="number" min="0" id="wp-sir-watermark-offset-y" name="wp_sir_settings[watermark_offset][y]" style="width:70px" value="<?php echo $settings['watermark_offset']['y'] ?>">
+
+            </label>
+           </div>
+           </div>
+           <div>
+              <div>
+                 <span>Preview</span>
+              <div class="wp-sir-watermark-preview-container" style="border:1px solid #ddd; position:relative; background: url(<?php echo WP_SIR_URL . '/images/watermark-preview.jpg'; ?>); width:300px; height:300px;background-size:contain;background-repeat:no-repeat;background-color:white" >
+                    
+                    <?php if(!empty($settings['watermark_image'])) :
+                   $watermark_fullpath = get_attached_file($settings['watermark_image']);
+                   if(is_readable($watermark_fullpath)):
+                    $wm = wp_get_attachment_image_src($settings['watermark_image'], 'full');
+                     $wm_url = wp_get_attachment_image_url($settings['watermark_image'], 'full');
+                     if(!empty($wm_url)) :
+                     ?>
+                     <img src="<?php echo $wm_url; ?>" style="position:absolute">
+                     <?php endif;endif; endif; ?>
+                 </div>
+              </div>
+           </div>
+            </div>
         <?php
         }
 
@@ -385,11 +515,21 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
         ?>
 
 
-            <div id="wp-sir-sizes-options" style="max-height: 315px;overflow-y: scroll;border-bottom: 1px solid #ddd;">
+            <div id="wp-sir-sizes-options" style="max-height: 500px;overflow-y: scroll;border-bottom: 1px solid #ddd;">
                 <table id="wp-sir-sizes-selector" data-defaults="<?php echo implode(',', _wp_sir_get_default_sizes()) ?>">
                     <tr>
                         <th style="padding-left:0;padding-top:5px !important; padding-bottom:5px !important;border-bottom:1px solid #ddd;margin-bottom:0 !important;"><input type="checkbox" id="wp-sir-toggle-all-sizes" <?php echo count($additional_sizes) === count($settings['sizes']) ? 'checked' : '' ?> /> Size</th>
-                        <th style="padding-left:0;padding-top:5px !important; padding-bottom:5px !important;border-bottom:1px solid #ddd;margin-bottom:0 !important;">Resize fit mode</th>
+                        <th style="padding-left:0;padding-top:5px !important; padding-bottom:5px !important;border-bottom:1px solid #ddd;margin-bottom:0 !important;text-align:center">Use WordPress Cropping
+                        <?php $tooltip = "Check this to apply the thumbnail cropping setting under Settings → Media"; 
+
+                        if(wp_sir_is_woocommerce_activated()){
+                            $tooltip .= " and Appearance → Customize → WooCommerce → Product Images.";
+                        }else{
+                            $tooltip .= ".";
+                        }
+                        ?>
+                        <span class="wp-sir-help-tip" title="<?php echo $tooltip ?>"></span>
+                    </th>
                         <?php if (wp_sir_is_woocommerce_activated()) : ?>
                             <th style="padding-left:5px;padding-top:5px !important;padding-right:5px; padding-bottom:5px !important;border-bottom:1px solid #ddd;margin-bottom:0 !important; max-width:100px">Width</th>
                             <th style="padding-left:0;padding-right:0;padding-top:5px !important; padding-bottom:5px !important;border-bottom:1px solid #ddd;margin-bottom:0 !important;max-width:100px">Height</th>
@@ -404,13 +544,20 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
                             $size_data['height'] = $settings['size_options'][$size_name]['height'];
                         }
 
-                        $fit_mode = !empty($settings['size_options'][$size_name]['fit_mode']) ? $settings['size_options'][$size_name]['fit_mode'] : 'contain';
+                        if(empty($settings['size_options'][$size_name]['fit_mode']) || $settings['size_options'][$size_name]['fit_mode'] === 'contain') {
+                            $fit_mode  = 'contain';
+                        }
+                        else{
+                            $fit_mode  = 'none';
+                        }
 
                     ?>
                         <tr>
                             <td style="<?php echo wp_sir_is_woocommerce_activated() ? 'min-width:310px;' : '' ?>padding-left:0;padding-top:5px !important; padding-bottom:5px !important;<?php echo $i === count($additional_sizes) - 1 ? '' : 'border-bottom:1px solid #ddd' ?>;margin-bottom:0 !important; "><label title="" for="" style="display:flex;align-items:center;font-size:13px;">
                                     <label style="display: block;width:100%">
-                                        <input type="checkbox" class="wpSirSelectSize" value="<?php echo $size_name ?>" <?php echo in_array($size_name, $settings['sizes']) ? 'checked' : ''; ?> name="wp_sir_settings[sizes][]">
+                                        
+                                        <input
+                                        type="checkbox" class="wpSirSelectSize" value="<?php echo $size_name ?>" <?php echo in_array($size_name, $settings['sizes']) ? 'checked' : ''; ?> name="wp_sir_settings[sizes][]">
                                         <span><?php echo str_replace('_', ' ', ucfirst($size_name)) ?> (<?php echo $size_data['width'] . 'x' . $size_data['height'] ?>)</span>
                                         <?php if ($size_name === 'woocommerce_thumbnail') : ?>
                                             <span class="wp-sir-help-tip" title="Used in the product grids in places such as the shop page."></span>
@@ -421,17 +568,19 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
                                         <?php if ($size_name === 'woocommerce_gallery_thumbnail') : ?>
                                             <span class="wp-sir-help-tip" title="Used below the main image on the single product page to switch the gallery."></span>
                                         <?php endif; ?>
+                                        <?php if ($size_name === 'thumbnail' && wp_sir_is_woocommerce_activated()) : ?>
+                                            <span class="wp-sir-help-tip" title="Used to preview images in the WordPress media library."></span>
+                                        <?php endif; ?>
                                     </label>
 
                             </td>
 
-                            <td style="padding-left:0;padding-right:0;padding-top:5px !important; padding-bottom:5px !important;<?php echo $i === count($additional_sizes) - 1 ? '' : 'border-bottom:1px solid #ddd' ?>;margin-bottom:0 !important;">
+                            <td style="text-align:center;padding-left:0;padding-right:0;padding-top:5px !important; padding-bottom:5px !important;<?php echo $i === count($additional_sizes) - 1 ? '' : 'border-bottom:1px solid #ddd' ?>;margin-bottom:0 !important;">
                                 <label>
-                                    <select name="wp_sir_settings[size_options][<?php echo $size_name ?>][fit_mode]" class="wp-sir-fit-mode" style="max-width:200px">
-                                        <option value="contain" <?php selected($fit_mode, 'contain') ?>>Resize to fit without cropping (default)</option>
-                                        <option value="cover" <?php selected($fit_mode, 'cover') ?>>Resize and crop to fit</option>
-                                        <option value="none" <?php selected($fit_mode, 'none') ?>>Resize using WordPress resize functionality</option>
-                                    </select>
+                                    <input type="hidden" name="wp_sir_settings[size_options][<?php echo $size_name ?>][fit_mode]" value="contain">
+                                    <input type="checkbox" class="wp-sir-fit-mode" name="wp_sir_settings[size_options][<?php echo $size_name ?>][fit_mode]" value="none" 
+                                    <?php echo $fit_mode === 'none'? 'checked': '' ?>
+                                    >
                                 </label>
                             </td>
                             <?php if (is_woocommerce_size($size_name)) : ?>

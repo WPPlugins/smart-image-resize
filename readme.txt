@@ -9,7 +9,7 @@ WC tested up to: 6.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.6.2
+Stable tag: 1.7.5
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -112,6 +112,20 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.7.5 =
+
+* Recheck and process skipped images in the background after the parent post is saved.
+* Replace "Resize fit mode" option with "Use WordPress cropping".
+* Fix issue with Trimming border size limited to original image size.
+* Improve CMYK images handling
+* Format error message in WP CLI and avoid halting execution.
+* Fix an issue with CMYK profile not being converted to RGB in Imagick.
+* Use another image processor as fallback when current one doesn't support WebP.
+* Fix an issue with default image processor when Imagick doesn't support WebP. 
+* Minor bugfixes 
+* Stability improvement
+* Performance improvement.
 
 = 1.6.2 =
 

@@ -13,7 +13,7 @@ var WP_SIR_UTIL = {
   'use strict';
 
   // ELEMENTS
-  var $colorPicker         = $('#wpSirColorPicker');
+  var $colorPicker = $('#wpSirColorPicker');
   var $compressImageSlider = $('.wpSirSlider');
 
   // ------------------------------------------------------------------------------------------
@@ -208,8 +208,8 @@ var WP_SIR_UTIL = {
 
   $(document).on('change', '.wpSirSelectSize', function () {
     $(this).closest('tr').find('input[type="number"]').prop('disabled', !$(this).is(':checked'));
-    $(this).closest('tr').find('select.wp-sir-fit-mode').prop('disabled', !$(this).is(':checked'));
-    if ($(this).closest('tr').find('select.wp-sir-fit-mode').val() === 'none') {
+    $(this).closest('tr').find('.wp-sir-fit-mode').prop('disabled', !$(this).is(':checked'));
+    if ($(this).closest('tr').find('.wp-sir-fit-mode').is(':checked')) {
       $(this).closest('tr').find('input[type="number"]').prop('disabled', true);
     }
     var isAllSizesSelected = $('.wpSirSelectSize:checked').length === $('.wpSirSelectSize').length;
@@ -218,9 +218,9 @@ var WP_SIR_UTIL = {
 
   $('.wpSirSelectSize').each(function () {
     $(this).closest('tr').find('input[type=number]').prop('disabled', !$(this).is(':checked')).change();
-    $(this).closest('tr').find('select.wp-sir-fit-mode').prop('disabled', !$(this).is(':checked')).change();
-    $(this).closest('tr').find('select.wp-sir-fit-mode').each(function () {
-      if ($(this).val() === 'none') {
+    $(this).closest('tr').find('.wp-sir-fit-mode').prop('disabled', !$(this).is(':checked')).change();
+    $(this).closest('tr').find('.wp-sir-fit-mode').each(function () {
+      if ($(this).is(':checked')) {
         $(this).closest('tr').find('input[type=number]').prop('disabled', true);
       }
     });
@@ -231,8 +231,7 @@ var WP_SIR_UTIL = {
   });
 
   $('.wp-sir-fit-mode').on('change', function () {
-    console.log($(this).val());
-    if ($(this).val() === 'none') {
+    if ($(this).is(':checked') ) {
       $(this).closest('tr').find('.wp-sir-custom-dimensions').find('input').prop('disabled', true);
     } else {
       $(this).closest('tr').find('.wp-sir-custom-dimensions').find('input').prop('disabled', false);
@@ -243,6 +242,339 @@ var WP_SIR_UTIL = {
     $('.wp-sir-help-tip').tipTip();
   }
 
+
+  $(document).on('click', '#wp-sir-open-media-uploader', function (e) {
+    var frame;
+
+    if (frame) {
+      frame.open();
+      return;
+    }
+
+    frame = wp.media({
+      title: 'Select or Upload Watermark image',
+      multiple: false,
+    });
+
+    frame.on('select', function () {
+      var attachment = frame.state().get('selection').first().toJSON();
+      var $watermarkImageInput = $('input[name="wp_sir_settings[watermark_image]"]');
+      $watermarkImageInput.val(attachment.id);
+      $watermarkImageInput.data('size', { w: attachment.width, h: attachment.height });
+
+      var $watermarkPreview = $('.wp-sir-watermark-preview-container');
+
+      if ($watermarkPreview.find('img').length) {
+        $watermarkPreview.find('img').attr('src', attachment.url);
+      } else {
+        $watermarkPreview.append('<img src="' + attachment.url + '"/>');
+        $watermarkPreview.find('img').css('position', 'absolute');
+      }
+
+      var previewSize = { w: $watermarkPreview.width(), h: $watermarkPreview.height() };
+      var h,w;
+      var size = +$('.wp-sir-watermark-size').val();
+
+      if (attachment.width >= attachment.height) {
+        w = previewSize.w * size /100;
+        if (w >= previewSize.w) {
+          w = previewSize.w;
+        }
+        h = attachment.height * w / attachment.width;
+      } else {
+        h = previewSize.h * size / 100;
+        if (h >= previewSize.h) {
+          h = previewSize.h
+        }
+        w = attachment.width * h / attachment.height;
+      }
+
+      if(w >= previewSize.w) {
+        w = previewSize.w;
+        h = attachment.height * w / attachment.width;
+      }
+
+      if(h >= previewSize.h) {
+        h = previewSize.h;
+        w = attachment.width * h / attachment.height;
+      }
+      
+      $watermarkPreview.find('img').css({ width: w + 'px', height: h + 'px' });
+      $watermarkPreview.find('img').css({ opacity: +$('.wp-sir-watermark-opacity').val()/100 });
+      $('#wp-sir-watermark-position').trigger('change');
+    });
+
+    frame.open();
+
+  });
+
+
+  // Handle watermark slider change.
+  $('.wp-sir-watermark-size-slider').each(function () {
+    var $slider = $(this);
+    var $handle, // The slider handle
+      watermarkSize,
+      $watermarkSizeInput,// The watermark size
+      $previewImageContainer, // The Preview image container
+      previewSize, // The preview image size
+      $watermark, // The watermark image
+      $watermarkImageInput, // The watermark image ID
+      watermarkNewHeight,
+      watermarkNewWidth;
+
+    $slider.slider({
+      min: 1,
+      create: function (event, ui) {
+        $handle = $slider.find('.wp-sir-watermark-size-slider-handler');
+        $watermarkImageInput = $('input[name="wp_sir_settings[watermark_image]"]');
+        $watermarkSizeInput = $('input[name="wp_sir_settings[watermark_size]"]');
+
+        $previewImageContainer = $('.wp-sir-watermark-preview-container');
+        previewSize = { w: $previewImageContainer.width(), h: $previewImageContainer.height() };
+
+        $watermarkSizeInput = $('.' + $slider.data('input'));
+        var initValue = $watermarkSizeInput.val();
+        
+        $(this).slider('value', initValue);
+        $handle.text($(this).slider('value') + '%');
+        $watermark = $previewImageContainer.find('img');
+
+        if (!$watermark.length) {
+          return;
+        }
+        watermarkSize = {w: $watermark.width(), h: $watermark.height()};
+
+        if (watermarkSize.w >= watermarkSize.h) {
+          watermarkNewWidth = previewSize.w * $(this).slider('value') / 100;
+          if (watermarkNewWidth >= previewSize.w) {
+            watermarkNewWidth = previewSize.w;
+          }
+          watermarkNewHeight = watermarkSize.h * watermarkNewWidth / watermarkSize.w;
+        } else {
+          watermarkNewHeight = previewSize.h * $(this).slider('value') / 100;
+          if (watermarkNewHeight >= previewSize.h) {
+            watermarkNewHeight = previewSize.h
+          }
+          watermarkNewWidth = watermarkSize.w * watermarkNewHeight / watermarkSize.h;
+        }
+
+
+        if(watermarkNewWidth >= previewSize.w) {
+          watermarkNewWidth = previewSize.w;
+          watermarkNewHeight = watermarkSize.h * watermarkNewWidth / watermarkSize.w;
+        }
+
+        if(watermarkNewHeight >= previewSize.h) {
+          watermarkNewHeight = previewSize.h;
+          watermarkNewWidth = watermarkSize.w * watermarkNewHeight / watermarkSize.h;
+        }
+
+
+        $watermark.css({ width: watermarkNewWidth + 'px', height: watermarkNewHeight + 'px' });
+      },
+      slide: function (event, ui) {
+        $(this).slider('value', ui.value);
+        $handle.text(ui.value + '%');
+        $watermarkSizeInput.val(ui.value);
+
+        $watermark = $previewImageContainer.find('img');
+
+        if (!$watermark.length) {
+          return;
+        }
+        watermarkSize = {w: $watermark.width(), h: $watermark.height()};
+        console.log(watermarkSize);
+        previewSize = { w: $previewImageContainer.width(), h: $previewImageContainer.height() };
+
+        if (watermarkSize.w >= watermarkSize.h) {
+          watermarkNewWidth = previewSize.w * ui.value / 100;
+          if (watermarkNewWidth >= previewSize.w) {
+            watermarkNewWidth = previewSize.w;
+          }
+          watermarkNewHeight = watermarkSize.h * watermarkNewWidth / watermarkSize.w;
+        } else {
+          watermarkNewHeight = watermarkSize.h * ui.value / 100;
+          if (watermarkNewHeight >= previewSize.h) {
+            watermarkNewHeight = previewSize.h
+          }
+          watermarkNewWidth = watermarkSize.w * watermarkNewHeight / watermarkSize.h;
+        }
+
+        if(watermarkNewWidth >= previewSize.w) {
+          watermarkNewWidth = previewSize.w;
+          watermarkNewHeight = watermarkSize.h * watermarkNewWidth / watermarkSize.w;
+        }
+
+        if(watermarkNewHeight >= previewSize.h) {
+          watermarkNewHeight = previewSize.h;
+          watermarkNewWidth = watermarkSize.w * watermarkNewHeight / watermarkSize.h;
+        }
+        $watermark.css({ width: watermarkNewWidth + 'px', height: watermarkNewHeight + 'px' });
+      },
+      change: function (event, ui) {
+        $handle.text(ui.value + '%');
+      },
+    });
+  });
+
+  $(document).on('change', '#wp-sir-watermark-position', function () {
+    setWatermarkPosition($(this));
+  });
+
+
+  $('.wp-sir-watermark-opacity-slider').each(function () {
+    var $this = $(this);
+    var $handle,
+      $previewImageContainer,
+      $watermark,
+      $opacityInput;
+
+    $(this).slider({
+      min: 1,
+      create: function () {
+        $handle = $this.find('.wp-sir-watermark-opacity-slider-handler');
+        $opacityInput = $('.' + $this.data('input'));
+        $(this).slider('value', $opacityInput.val());
+        $handle.text($(this).slider('value') + '%');
+        $previewImageContainer = $('.wp-sir-watermark-preview-container');
+        $watermark = $previewImageContainer.find('img');
+
+        if ($watermark.length) {
+          $watermark.css({ opacity: $opacityInput.val() / 100 });
+        }
+
+      },
+      slide: function (event, ui) {
+
+        $handle.text(ui.value + '%');
+        $opacityInput.val(ui.value);
+
+        $watermark = $previewImageContainer.find('img');
+        if ($watermark.length) {
+          $watermark.css({ opacity: ui.value / 100 });
+        }
+
+      },
+      change: function (event, ui) {
+        $handle.text(ui.value + '%');
+      },
+    });
+  });
+
+  function setWatermarkPosition($element) {
+    var $img = $('.wp-sir-watermark-preview-container').find('img');
+    var $offset_y = $('#wp-sir-watermark-offset-y');
+    var $offset_x = $('#wp-sir-watermark-offset-x');
+    var offset_x = $offset_x.val();
+    var offset_y = $offset_y.val();
+    switch ($element.val()) {
+      case 'top-left':
+        $img.css({
+          'top': '0px',
+          'left': '0px',
+          'right': 'auto',
+          'bottom': 'auto',
+          'transform': 'translate(' + offset_x + 'px, ' + offset_y + 'px)'
+        });
+        $offset_x.removeAttr('disabled');
+        $offset_y.removeAttr('disabled');
+        break;
+      case 'top-right':
+        $img.css({
+          'top': '0px',
+          'left': 'auto',
+          'right': '0px',
+          'bottom': 'auto',
+          'transform': 'translate(-' + offset_x + 'px, ' + offset_y + 'px)'
+        });
+        $offset_x.removeAttr('disabled');
+        $offset_y.removeAttr('disabled');
+        break;
+      case 'bottom-left':
+        $img.css({
+          'top': 'auto',
+          'left': '0px',
+          'right': 'auto',
+          'bottom': '0px',
+          'transform': 'translate(' + offset_x + 'px, -' + offset_y + 'px)'
+        });
+        $offset_x.removeAttr('disabled');
+        $offset_y.removeAttr('disabled');
+        break;
+      case 'bottom-right':
+        $img.css({
+          'top': 'auto',
+          'left': 'auto',
+          'right': '0px',
+          'bottom': '0px',
+          'transform': 'translate(-' + offset_x + 'px, -' + offset_y + 'px)'
+        });
+        $offset_x.removeAttr('disabled');
+        $offset_y.removeAttr('disabled');
+        break;
+      case 'center':
+        $img.css({
+          'top': '50%',
+          'left': '50%',
+          'right': 'auto',
+          'bottom': 'auto',
+          'transform': 'translate(-50%, -50%)'
+        });
+        $offset_x.prop('disabled', true);
+        $offset_y.prop('disabled', true);
+        break;
+    }
+  }
+
+  setWatermarkPosition($('#wp-sir-watermark-position'));
+
+  $(document).on('change keyup paste', '#wp-sir-watermark-offset-x', function () {
+
+    if ($('#wp-sir-watermark-position').val() == 'center') {
+      return;
+    }
+    var offset_x = $(this).val();
+    var offset_y = +$('#wp-sir-watermark-offset-y').val();
+
+
+    if ($('#wp-sir-watermark-position').val() == 'bottom-right' || $('#wp-sir-watermark-position').val() == 'top-right') {
+      offset_x = -offset_x;
+    }
+
+    if ($('#wp-sir-watermark-position').val() == 'bottom-left' || $('#wp-sir-watermark-position').val() == 'bottom-right') {
+      offset_y = -offset_y;
+    }
+
+    $('.wp-sir-watermark-preview-container')
+      .find('img')
+      .css('transform', 'translate(' + offset_x + 'px, ' + offset_y + 'px)');
+  }).change();
+
+  $(document).on('change keyup paste', '#wp-sir-watermark-offset-y', function () {
+    var offset_y = $(this).val();
+    var offset_x = +$('#wp-sir-watermark-offset-x').val();
+
+    if ($('#wp-sir-watermark-position').val() == 'bottom-right' || $('#wp-sir-watermark-position').val() == 'top-right') {
+      offset_x = -offset_x;
+    }
+    if ($('#wp-sir-watermark-position').val() == 'bottom-left' || $('#wp-sir-watermark-position').val() == 'bottom-right') {
+      offset_y = -offset_y;
+    }
+    $('.wp-sir-watermark-preview-container')
+      .find('img')
+      .css('transform', 'translate(' + offset_x + 'px, ' + offset_y + 'px)');
+  }).change();
+
+  $(document).on('change', '#wp-sir-enable-watermark', function () {
+    if ($(this).is(':checked')) {
+      $('.wp-sir-watermark-settings').css('display', 'flex');
+    } else {
+      $('.wp-sir-watermark-settings').css('display', 'none');
+
+    }
+  }).change();
+
 })(jQuery);
+
 
 

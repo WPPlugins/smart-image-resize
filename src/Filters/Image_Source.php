@@ -6,6 +6,7 @@ use Exception;
 use WP_Smart_Image_Resize\Utilities\Request;
 use WP_Smart_Image_Resize\Utilities\Env;
 use WP_Smart_Image_Resize\Image_Filters\CreateWebP_Filter;
+use WP_Smart_Image_Resize\Image_Filters\Trim_Filter;
 use WP_Smart_Image_Resize\Image_Manager;
 use WP_Smart_Image_Resize\Image_Meta;
 
@@ -44,7 +45,7 @@ class Image_Source extends Base_Filter {
 
             $fit_modes = array_column($size_options, 'fit_mode');
             $has_mixed_fit_modes = count(array_unique($fit_modes)) === 1 ? 'no' : 'yes';
-            wp_cache_add('has_mixed_fit_modes', $has_mixed_fit_modes, 'wp_sir');
+            wp_cache_set('has_mixed_fit_modes', $has_mixed_fit_modes, 'wp_sir');
         }
 
         return $has_mixed_fit_modes  === 'yes' ? false : $sources;

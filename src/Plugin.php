@@ -60,6 +60,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
                 return;
             }
 
+            wp_enqueue_media();
+
             wp_enqueue_script('wp-color-picker');
             wp_enqueue_script('jquery-ui-progressbar');
             $script_deps = ['wp-color-picker', 'jquery-ui-progressbar'];
@@ -152,6 +154,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
 
             // TODO: Clean and merge Helper.php file into helpers.php
             require_once WP_SIR_DIR . 'src/Helper.php';
+            require_once WP_SIR_DIR . 'src/Image_Filters/Watermark_Filter.php';
             require_once WP_SIR_DIR . 'src/Image_Filters/Trim_Filter.php';
             require_once WP_SIR_DIR . 'src/Image_Filters/CreateWebP_Filter.php';
             require_once WP_SIR_DIR . 'src/Image_Filters/Thumbnail_Filter.php';
@@ -173,6 +176,7 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
             require_once WP_SIR_DIR . 'src/Utilities/Backup.php';
             require_once WP_SIR_DIR . 'src/Admin.php';
             require_once WP_SIR_DIR . 'src/Media_Library.php';
+            require_once WP_SIR_DIR . 'src/Background_Process_On_Post_Save.php';
 
             /* LITE-ONLY: START */
             require_once WP_SIR_DIR . 'src/class-plugin-review-request-notice.php';
@@ -217,10 +221,40 @@ if (!class_exists('\WP_Smart_Image_Resize\Plugin')) :
                     #regenerate-thumbnails-app>div p[class="submit"]+div>p,
                     #regenerate-thumbnails-app>div p[class="submit"]+div>p+ul,
                     #regenerate-thumbnails-app>div p[class="submit"]+p+ul+div>p,
-                    #regenerate-thumbnails-app>div p[class="submit"]+p+ul+div>p+ul {
+                    #regenerate-thumbnails-app>div p[class="submit"]+p+ul+div>p+ul,
+                    #regenerate-thumbnails-app>div[settings]>p:last-child,
+                    #regenerate-thumbnails-app>div[settings]>p:first-child
+                    {
                         display: none;
                     }
                 </style>
+                
+                <script>
+
+                    var __waitDomID = setInterval(function(){
+                        var __cb1 = document.getElementById('regenthumbs-regenopt-deleteoldthumbnails'),
+                        __cb2 = document.getElementById('regenthumbs-regenopt-onlymissing');
+
+                        if(__cb1 
+                        && __cb1.parentElement && __cb1.parentElement.tagName === 'LABEL'
+                        && __cb1.parentElement.parentElement && __cb1.parentElement.parentElement.tagName === 'P'
+                        ) {
+                            clearInterval(__waitDomID);
+                            __cb1.parentElement.parentElement.style.display = 'none';
+                        }
+
+                        if(__cb2 
+                        && __cb2.parentElement && __cb2.parentElement.tagName === 'LABEL'
+                        && __cb2.parentElement.parentElement && __cb2.parentElement.parentElement.tagName === 'P'
+                        ) {
+                            clearInterval(__waitDomID);
+                             __cb2.parentElement.parentElement.style.display = 'none';
+                        }
+                    },100);
+                    
+                   
+
+                </script>
 <?php
             });
         }
