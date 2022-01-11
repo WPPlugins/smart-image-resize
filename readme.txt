@@ -113,6 +113,10 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 
 == Changelog ==
 
+= 1.7.5.1 =
+
+* bugfixes
+
 = 1.7.5 =
 
 * Recheck and process skipped images in the background after the parent post is saved.

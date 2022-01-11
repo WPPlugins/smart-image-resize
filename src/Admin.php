@@ -3,7 +3,7 @@
 namespace WP_Smart_Image_Resize;
 
 use ActionScheduler_Store;
-use WP_Smart_Image_Editor\Background_Process_On_Post_Save;
+use WP_Smart_Image_Resize\Background_Process_On_Post_Save;
 use WP_Smart_Image_Resize\Quota;
 use WP_Smart_Image_Resize\Utilities\Env;
 

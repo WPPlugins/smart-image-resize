@@ -1,6 +1,6 @@
 <?php
 
-namespace WP_Smart_Image_Editor;
+namespace WP_Smart_Image_Resize;
 
 use WP_Smart_Image_Resize\Singleton_Trait;
 
@@ -23,13 +23,13 @@ final class Background_Process_On_Post_Save {
             return;
         }
 
-        $process_post_types = wp_sir_get_processable_post_types();
+        $process_post_types = \wp_sir_get_processable_post_types();
 
-        if( ! in_array(get_post_type($product_id), $process_post_types) ){
+        if( ! in_array(\get_post_type($product_id), $process_post_types) ){
             return;
         }
 
-        $this->_push_to_queue(get_post_thumbnail_id($product_id));
+        $this->_push_to_queue(\get_post_thumbnail_id($product_id));
     }
 
     /**
@@ -41,16 +41,16 @@ final class Background_Process_On_Post_Save {
             return;
         }
 
-        $file_path = get_attached_file($image_id);
+        $file_path = \get_attached_file($image_id);
 
         if(! is_readable($file_path) ){
             return;
         }
 
-        $meta = wp_generate_attachment_metadata($image_id, $file_path);
+        $meta = \wp_generate_attachment_metadata($image_id, $file_path);
 
         if(!empty($meta) && is_array($meta) && isset($meta['_processed_at'])){
-            wp_update_attachment_metadata($image_id, $meta);
+            \wp_update_attachment_metadata($image_id, $meta);
         }
     }
 
@@ -73,7 +73,7 @@ final class Background_Process_On_Post_Save {
             return;
         }
      
-        $process_post_types = wp_sir_get_processable_post_types();
+        $process_post_types = \wp_sir_get_processable_post_types();
 
         if (!in_array($post->post_type, $process_post_types, true)) {
             return;
@@ -81,17 +81,17 @@ final class Background_Process_On_Post_Save {
 
         $image_ids = [];
 
-        if ($main_image_id = get_post_thumbnail_id($post)) {
+        if ($main_image_id = \get_post_thumbnail_id($post)) {
             $image_ids[] = $main_image_id;
         }
 
         if ($post->post_type === 'product' && function_exists('\wc_get_product')) {
-            $product = wc_get_product($post_id);
+            $product = \wc_get_product($post_id);
             
             $variation_ids = $product->get_children();
             if(!empty($variation_ids) ){
                 foreach ($variation_ids as $variation_id) {
-                    $image_ids[] = get_post_thumbnail_id($variation_id);
+                    $image_ids[] = \get_post_thumbnail_id($variation_id);
                 }
             }
 
@@ -114,7 +114,7 @@ final class Background_Process_On_Post_Save {
         foreach ($image_ids as $image_id) {
 
             // If the image is already processed, skip it.
-            if (get_post_meta($image_id, '_processed_at', true)) {
+            if (\get_post_meta($image_id, '_processed_at', true)) {
                 continue;
             }
 
