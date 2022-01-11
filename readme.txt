@@ -9,7 +9,7 @@ WC tested up to: 6.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.7.5
+Stable tag: 1.7.5.2
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -113,7 +113,7 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 
 == Changelog ==
 
-= 1.7.5.1 =
+= 1.7.5.2 =
 
 * bugfixes
 
