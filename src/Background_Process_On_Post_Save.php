@@ -47,6 +47,8 @@ final class Background_Process_On_Post_Save {
             return;
         }
 
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+
         $meta = \wp_generate_attachment_metadata($image_id, $file_path);
 
         if(!empty($meta) && is_array($meta) && isset($meta['_processed_at'])){
