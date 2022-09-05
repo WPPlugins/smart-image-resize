@@ -74,8 +74,6 @@ class Env {
     public static function active_image_processor($filtered = true) {
         $default = Env::imagick_loaded() ? 'imagick' : 'gd';
 
-        /* PRO-ONLY:START */
-
         $settings = wp_sir_get_settings();
 
         if (

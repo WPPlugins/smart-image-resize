@@ -1,6 +1,6 @@
 <?php
 
-namespace WP_Smart_Image_Editor;
+namespace WP_Smart_Image_Resize;
 
 use WP_Smart_Image_Resize\Singleton_Trait;
 

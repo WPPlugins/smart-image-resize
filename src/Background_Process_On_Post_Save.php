@@ -48,7 +48,7 @@ final class Background_Process_On_Post_Save {
         }
 
         require_once ABSPATH . 'wp-admin/includes/image.php';
-
+        
         $meta = \wp_generate_attachment_metadata($image_id, $file_path);
 
         if(!empty($meta) && is_array($meta) && isset($meta['_processed_at'])){
@@ -97,7 +97,11 @@ final class Background_Process_On_Post_Save {
                 }
             }
 
-            $image_ids = array_merge($image_ids, $product->get_gallery_image_ids());
+            if (method_exists($product, 'get_gallery_image_ids')) {
+                $image_ids = array_merge($image_ids, $product->get_gallery_image_ids());
+            }elseif(method_exists($product, 'get_gallery_attachment_ids')){
+                $image_ids = array_merge($image_ids, $product->get_gallery_attachment_ids());
+            }
         }
 
         $this->_push_to_queue($image_ids);
