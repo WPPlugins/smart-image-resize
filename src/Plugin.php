@@ -37,7 +37,7 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
 			$this->load_dependencies();
 			$this->maybe_upgrade();
 			if ( Env::browser_supposts_webp() ) {
-				setcookie( '_http_accept:image/webp', '1' );
+				@setcookie( '_http_accept:image/webp', '1', 0, '/');
 			}
 		}
 
@@ -178,11 +178,9 @@ if ( ! class_exists( '\WP_Smart_Image_Resize\Plugin' ) ) :
 			include_once WP_SIR_DIR . 'src/Admin.php';
 			include_once WP_SIR_DIR . 'src/Media_Library.php';
 			include_once WP_SIR_DIR . 'src/Background_Process_On_Post_Save.php';
-			include_once WP_SIR_DIR . 'src/plugin-support/wpml.php';
-			include_once WP_SIR_DIR . 'src/plugin-support/woocommerce.php';
-			include_once WP_SIR_DIR . 'src/plugin-support/jetpack.php';
-			include_once WP_SIR_DIR . 'src/plugin-support/regenerate-thumbnails.php';
-
+			include_once WP_SIR_DIR . 'src/plugin-support/index.php';
+			include_once WP_SIR_DIR . 'src/theme-support/index.php';
+			
 			
 			include_once WP_SIR_DIR . 'src/class-plugin-review-request-notice.php';
 			

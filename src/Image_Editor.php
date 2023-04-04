@@ -211,10 +211,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Image_Editor')) :
 
                     @unlink($thumb_path);
 
-                    $quality = 100 - intval($settings['jpg_quality']);
-
-                    $quality = apply_filters('jpeg_quality', $quality, 'image_resize');
-
+                    $quality = 100 - (int)$settings['jpg_quality'];
+                    
                     $thumb_object->save($thumb_path, $quality);
 
                     $imageMeta->setSizeData($sizeName, [

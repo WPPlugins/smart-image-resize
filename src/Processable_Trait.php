@@ -7,18 +7,31 @@ use WP_REST_Server;
 trait Processable_Trait
 {
 
+    private function is_valid_image($id, $path){
+        return  is_file($path) &&
+                is_readable($path) &&
+                wp_attachment_is_image( $id );
+    }
+
+    public function isProcessable( $image_id, $imageMeta ){
+        $is_processable = apply_filters('wp_sir_is_image_processable', $this->_isProcessable($image_id, $imageMeta), $image_id);
+
+        if($is_processable && !$this->is_valid_image($image_id, $imageMeta->getOriginalFullPath())){
+            $is_processable = false;
+        }
+      
+        return $is_processable;
+    }
+
+
     /**
      * Check whether the given image is processable.
      *
      * @param int $image_id
-     * @param \WP_Smart_Image_Resize\Image_Meta $imageMeta
      *
      * @return bool
      */
-    public function isProcessable( $image_id, $imageMeta ){
-        return apply_filters('wp_sir_is_image_processable', $this->_isProcessable($image_id, $imageMeta), $image_id);
-    }
-    function _isProcessable( $image_id, $imageMeta )
+    function _isProcessable( $image_id, $imageMeta)
     {
         
         $cache = wp_cache_get( 'processable_image_' . $image_id, 'wp_sir_cache' );
@@ -27,15 +40,9 @@ trait Processable_Trait
             return $cache === 'yes';
         }
 
-        if(! wp_attachment_is_image($image_id)){
+        if(! $this->is_valid_image( $image_id, $imageMeta->getOriginalFullPath() ) ){
             return false;
         }
-        // Since the original image doesn't exist
-        // we cannot process it.
-        if ( ! is_readable( $imageMeta->getOriginalFullPath() ) ) {
-            return false;
-        }
-
         // Process any request with `_processable_image` parameter.
         // This can be used by developers to integrate with the plugin.
         if ( isset( $_REQUEST[ '_processable_image' ] ) ) {

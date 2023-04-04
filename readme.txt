@@ -3,13 +3,13 @@ Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
 Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, uniform image, fix image size, resize thumbnails, image aspect ratio, fit image dimensions, insert watermark, image white space, image empty space
 Requires at least: 4.0
-Tested up to: 6.0
+Tested up to: 6.2
 WC requires at least: 3.0
-WC tested up to: 6.8
+WC tested up to: 7.5
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.7.6
+Stable tag: 1.7.7
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -25,7 +25,7 @@ Make WooCommerce product images the same size and uniform without cropping. No m
 
 - Resize up to 150 images.
 - Remove unwanted whitespace around image.
-- Set a custom background color of the excess space.
+- Set a custom background color to match your site design
 - Compress thumbnails for faster page load.
 - Generate only needed thumbnails and delete unused ones.
 - Choose which images to resize.
@@ -54,8 +54,7 @@ If you have already uploaded product images to Media Library, follow these steps
 
 1. Install Regenerate Thumbnails plugin.
 2. Navigate to Tools > Regenerate Thumbnails.
-3. Uncheck Skip regenerating existing correctly sized thumbnails (faster) option.
-4. Finally, click **Regenerate Thumbnails For All N Attachments** button.
+4. Click the button **Regenerate Thumbnails For All Attachments** .
 
 **IMPORTANT!** Make sure you purge cache if old images still showing.
 
@@ -97,6 +96,10 @@ Yes.
 
 Make sure PHP extension `fileinfo` is enabled on your server. 
 
+= Still have questions? =
+
+If you can't find the answer to your question, we may have posted it in [our FAQ](https://docs.sirplugin.com/faqs)
+
 = How do I get support? =
 
 If you have trouble with the plugin, [create a ticket](https://wordpress.org/support/plugin/smart-image-resize/) on the support forum and we'll make sure to look into it. 
@@ -112,6 +115,14 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.7.7 =
+
+* Improved compatibility with new themes and plugins
+* Fixed an issue with the Trim whitespace's border size option not working properly in GD. 
+* Fixed an issue in v1.7.6 causing some plugins' assets to not load properly.
+* Declare compatibility with WooCommerce 6.9
+* Minor bugfixes
 
 = 1.7.6 =
 

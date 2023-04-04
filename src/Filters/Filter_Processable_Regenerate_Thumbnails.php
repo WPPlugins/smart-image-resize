@@ -75,6 +75,9 @@ class Filter_Processable_Regenerate_Thumbnails extends Base_Filter
 // Already processed images.
         $sqlParts[] = "(SELECT p.ID FROM $wpdb->posts p INNER JOIN $wpdb->postmeta pm ON p.ID = pm.post_id WHERE pm.meta_key = '_processed_at' AND pm.meta_value != '' )";
 
+        // Process images added via the "Additional variation images gallery" plugin.
+        // @see /plugin-support/additional-variation-images-gallery.php.
+        // $sqlParts[] = "(SELECT p.ID FROM $wpdb->posts p INNER JOIN $wpdb->postmeta pm ON p.ID = pm.post_id WHERE pm.meta_key = 'woo_variation_gallery_images' )";
         $sql = implode( ' UNION ', $sqlParts );
 
         if ( !empty( $taxonomies ) || !empty( $post_types ) ) {
