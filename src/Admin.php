@@ -264,6 +264,8 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
             );
 
             // Register `Sizes` field.
+
+
             add_settings_field(
                 'wp_sir_settings_sizes',
                 __('Image Sizes', WP_SIR_NAME),
@@ -271,6 +273,17 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
                 WP_SIR_NAME,
                 'wp_sir_settings_advanced'
             );
+
+            if(apply_filters('enable_experimental_features/crop_mode', false)){
+
+            add_settings_field(
+                'wp_sir_settings_cropping_mode',
+                __('Cropping Mode<span class="wp-sir-help-tip" title="Choose how to crop or resize your images for a uniform look. (Experimental)"></span>', WP_SIR_NAME),
+                [$this, 'settings_field_cropping_mode'],
+                WP_SIR_NAME,
+                'wp_sir_settings_advanced'
+            );
+        }
 
 
 
@@ -509,6 +522,16 @@ if (!class_exists('\WP_Smart_Image_Resize\Settings')) :
         <?php
         }
 
+
+        function settings_field_cropping_mode(){
+            $settings = \wp_sir_get_settings('view');
+        ?>
+        <div>
+            <label for=""><input type="radio" value="pad" <?php echo $settings['crop_mode'] === 'pad' ? 'checked':'' ?> name="wp_sir_settings[crop_mode]">Resize without cropping (default)<span class="wp-sir-help-tip" title="This option will scale the images to fit within the selected sizes while maintaining the original aspect ratio. This is a good option if you want to preserve the full view of the image, but may result in some white space on the sides or top/bottom of the image if the original aspect ratio is different from the selected sizes"></span></label>&nbsp;&nbsp;
+            <label for=""><input type="radio" value="fill" <?php echo $settings['crop_mode'] === 'fill' ? 'checked':'' ?> name="wp_sir_settings[crop_mode]">Resize with cropping<span class="wp-sir-help-tip" title="This option will resize the images to fit within the selected sizes by cropping the edges of the image as needed to maintain the aspect ratio. This is a good option if you want all of your images to be the same size and shape, and don't mind losing some parts of the original image."></span></label>
+        </div>
+        <?php
+        }
         function settings_field_sizes() {
             $settings = \wp_sir_get_settings('view');
 

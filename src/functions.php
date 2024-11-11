@@ -52,7 +52,8 @@ function _wp_sir_get_default_settings() {
         'watermark_offset'=>[
             'y'=> 0,
             'x'=> 0
-        ]
+        ],
+        'crop_mode'=> 'pad', //@experimental
     ];
 }
 if (!function_exists('wp_sir_get_settings')) {

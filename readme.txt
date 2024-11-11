@@ -1,15 +1,15 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
 Donate link: https://paypal.me/nlemsieh
-Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, uniform image, fix image size, resize thumbnails, image aspect ratio, fit image dimensions, insert watermark, image white space, image empty space
+Tags: woocommerce, product image resize, square image, same image size, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, aspect ratio image, unwanted image size, fit image, fit image size, fit image dimensions, insert watermark, image white space, image empty space
 Requires at least: 4.0
-Tested up to: 6.2
+Tested up to: 6.7
 WC requires at least: 3.0
-WC tested up to: 7.5
+WC tested up to: 9.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.7.7
+Stable tag: 1.8.1
 
 Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
@@ -38,7 +38,7 @@ Make WooCommerce product images the same size and uniform without cropping. No m
 
 - **🚀 Use WebP Images:** Speed up page load by reduce image file up to 90% while still providing transparency and the same quality.
 
-- **🔒Insert watermark (beta):** Insert logo, name, SKU, and other info on all images, attracting new potential customers through search engines, and keep images safe from unauthorized use (especially if you sell digital products or if you want to keep the copyright safe for the images you publish online such as photos, pictures, comic strips, etc.)
+- **🔒Insert watermark:** Insert logo, name, SKU, and other info on all images, attracting new potential customers through search engines, and keep images safe from unauthorized use (especially if you sell digital products or if you want to keep the copyright safe for the images you publish online such as photos, pictures, comic strips, etc.)
 - **👨‍💻 Get priority support:**
 Get faster chat and email support.
 
@@ -52,49 +52,83 @@ To change your settings, navigate to WooCommerce > Smart Image Resize.
 
 If you have already uploaded product images to Media Library, follow these steps to regenerate thumbnails:
 
-1. Install Regenerate Thumbnails plugin.
+1. Install [Regenerate Thumbnails](https://wordpress.org/plugins/regenerate-thumbnails/) plugin.
 2. Navigate to Tools > Regenerate Thumbnails.
 4. Click the button **Regenerate Thumbnails For All Attachments** .
 
-**IMPORTANT!** Make sure you purge cache if old images still showing.
+**NOTE** If old images are still appearing, be sure to clear your cache.
 
-To learn more, [check out the documentation](https://sirplugin.com/guide.html?utm_source=wp&utm_medium=link&utm_campaign=lite_version).
+For more details, [visit the documentation](https://sirplugin.com/guide.html?utm_source=wp&utm_medium=link&utm_campaign=lite_version).
+
+**IMPORTANT:**
+_The Regenerate Thumbnails plugin may display the message "This plugin hasn't been tested with the latest 3 major releases of WordPress." However, it has been thoroughly tested with the latest version and works as expected. We're also working on a new plugin, [Rethumbify](http://rethumbify.com/), which will offer advanced features such as background processing and pause & resume functionality for even better performance. Stay tuned!_
+
+#### Explore Our Other plugins:
+[HurryTimer](https://wordpress.org/plugins/hurrytimer/) – A versatile countdown timer to create urgency and scarcity that drives clicks, increases sales, highlights upcoming events or deadlines.
+[Rethumbify](http://rethumbify.com/) – An upcoming tool to regenerate thumbnails with background processing, pause&resume, and more.
 
 == Installation ==
 
 1. Upload `smart-image-resize` folder to the `/wp-content/plugins/` directory
-1. Activate the plugin through the 'Plugins' menu in WordPress
+2. Activate the plugin through the 'Plugins' menu in WordPress
 
  _**Note:** Make sure PHP Fileinfo extension is enabled in you server._
 
  == Frequently Asked Questions ==
 
- = Does the plugin automatically resize images on upload? =
+= My product images are showing in different sizes, will the plugin make them uniform without cropping? =
+
+Indeed, addressing this issue is the primary purpose of our plugin.
+
+= Does the plugin automatically resize images on upload? =
 
 Yes. 
 
 = How can I resize images I already added to the media library? =
 
-Follow these steps to resize existing images:
+To resize existing images, follow these steps:
 
 1. Install [Regenerate Thumbnails plugin](https://wordpress.org/plugins/regenerate-thumbnails).
-2. Navigate to Tools > Regenerate Thumbnails.
-3. Uncheck **Skip regenerating existing correctly sized thumbnails (faster)**
-4. Finally, click on **Regenerate Thumbnails For All N Attachments** button.
+2. Navigate to **Tools > Regenerate Thumbnails**.
+4. Click on the, click on **Regenerate Thumbnails For All N Attachments** button.
 
-**IMPORTANT!** Make sure you purge cache if old images still showing.
+**NOTE** If old images are still appearing, be sure to clear your cache.
 
-= Is the plugin compatible with WP CLI? =
+= Does the plugin affect non-product images? = 
 
-Yes. You can use the command `wp media regenerate` to regenerate thumbnails to match your settings.
+By default, the plugin only resizes product images. However, you have the option to enable resizing for category images in the plugin settings.
+
+= I need to change the default WooCommerce sizes, is it possible? =
+
+Yes. To change the default WooCommerce sizes, navigate to WooCommerce → Smart Image Resize → Settings in your WordPress dashboard.
 
 = Is the plugin compatible with Dokan Multivendor? =
 
 Yes.
 
+= Can I undo changes made to my images? =
+
+Absolutely yes! to revert changes, deactivate the plugin and run the Regenerate Thumbnails tool.
+
+= How can I know which images have been resized? =
+
+To view resized images, apply the filter "Smart Resize: Processed" in your Media Library.
+
+= Is the plugin compatible with WooCommerce HPOS? =
+
+Yes, the plugin is fully compatible with WooCommerce HPOS (High-Performance Order Storage).
+
+= Is the plugin compatible with WP CLI? =
+
+Yes. You can use the command `wp media regenerate` to resize your existing images.
+
+= Can I use the plugin to resize non-product images as well? =
+
+Yes, you can use the plugin to resize non-product images as well. [Here's how.](https://docs.sirplugin.com/faqs/general-questions#can-i-use-the-plugin-to-resize-non-product-images-and-how)
+
 = I get an error when I upload an image =
 
-Make sure PHP extension `fileinfo` is enabled on your server. 
+If you encounter an error when uploading an image, ensure that the PHP `fileinfo` extension is enabled on your server.
 
 = Still have questions? =
 
@@ -115,6 +149,15 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.8.1 = 
+
+* Declare compatibility with custom order tables for WooCommerce.
+
+= 1.8.0 = 
+
+* Added a new experimental setting "Cropping mode". To enable it, add the filter: `add_filter('enable_experimental_features/crop_mode', '__return_true' );`
+
 
 = 1.7.7 =
 

@@ -25,13 +25,13 @@ class Request
 
     public static function is_front_end()
     {
-
+        global $wp_query;
         // Front end ajax request.
         if (! self::is_referer('/wp-admin/') && wp_doing_ajax()) {
             return true;
         }
 
-        if(is_feed()){
+        if(isset($wp_query) && is_feed()){
             return false;
         
         }

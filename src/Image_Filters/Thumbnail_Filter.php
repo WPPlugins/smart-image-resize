@@ -89,7 +89,17 @@ class Thumbnail_Filter implements FilterInterface {
     }
 
     public function applyFilter(Image $image) {
-
+        if(apply_filters('enable_experimental_features/crop_mode', false) 
+        && wp_sir_get_settings()['crop_mode'] === 'fill'){
+            
+            /** @var $constraint Constraint */
+             return $image->fit($this->size_data['width'], $this->size_data['height'], function ($constraint) {
+                if (!$this->allow_upscale) {
+                    $constraint->upsize();
+                }
+            });
+        }
+            
         try {
             return $this->maybe_use_imagick($image);
         } catch (\Exception $e) {
