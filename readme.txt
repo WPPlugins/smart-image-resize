@@ -1,18 +1,16 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
-Tags: uniform product images,woocommerce, product image resize, same size images, image alignment
+Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, aspect ratio image, unwanted image size, fit image, fit image size, fit image dimensions, insert watermark, image white space, image empty space
 Requires at least: 4.0
 Tested up to: 6.8
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.12.0
+Stable tag: 1.12.1
 
 Automatically make WooCommerce product images the same size, aligned, and consistent — no manual editing needed.
 
 == Description ==
-
-Tired of messy, inconsistent product images in your WooCommerce store?
 
 [Smart Image Resize](https://sirplugin.com/) automatically resizes, aligns, and standardizes your product images so they appear uniform and professional — regardless of how they were uploaded.
 
@@ -32,7 +30,7 @@ The result? A cleaner, more trustworthy WooCommerce store that converts better.
 - Multivendor marketplaces where sellers upload images in different sizes
 - Stores migrating themes and needing standard-size images
 
-### 🛠️ Features
+### 🛠️ Free Features
 
 - ✅ Resize up to 150 product images automatically.
 - ✅ Remove unwanted white space to keep products centered and clean.
@@ -152,6 +150,10 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.12.1 = 
+
+* Admin tweaks for better user experience.
 
 = 1.12.0 = 
 
