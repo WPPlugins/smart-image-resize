@@ -1,72 +1,90 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
-Tags: woocommerce, product image resize, square image, same image size, cut-off image, cropped image, fix image crop, square thumbnail, resize image, picture resize, uniform image, same size, category image size, image resize without cropping, image resize, resize thumbnails, aspect ratio image, unwanted image size, fit image, fit image size, fit image dimensions, insert watermark, image white space, image empty space
+Tags: woocommerce, image resize, product images, uniform images, square images, image optimization, dokan, wcfm
 Requires at least: 4.0
 Tested up to: 6.8
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.12.1
+Stable tag: 1.13.0
 
-Automatically make WooCommerce product images the same size, aligned, and consistent — no manual editing needed.
+FIX Uneven WooCommerce image sizes! Smartly resize and make all product photos uniform, square, and consistent while preserving the full image.
 
 == Description ==
 
-[Smart Image Resize](https://sirplugin.com/) automatically resizes, aligns, and standardizes your product images so they appear uniform and professional — regardless of how they were uploaded.
+[Smart Image Resize](https://sirplugin.com/) is the ultimate solution for **consistent and uniform product images** in your store.
 
-Whether you’re importing products from suppliers, using different image sizes, or struggling with layout issues, this plugin helps you:
+Stop losing sales because of an uneven, unprofessional-looking product grid. This plugin automatically resizes and adjusts product photos to ensure every image is the **same size, same aspect ratio, and perfectly centered**—all without losing parts of your product to bad cropping.
 
-- Make all product images the same size
-- Remove whitespace and align images
-- Save time — no need to manually edit or crop images
+It's the **#1** tool for **product photo consistency** and is essential for stores with large catalogs or mixed-size image sources.
 
-The result? A cleaner, more trustworthy WooCommerce store that converts better.
+### Key Benefits
 
-### Some Use Cases
+* **Uniform Sizing:** Automatically makes all product images the same size and aspect ratio, eliminating messy product grids.
+* **No More Cropping Headaches:** Preserves the entire product within the image frame, preventing important parts of your product from being cut off.
+* **Whitespace Trimming:** Removes unwanted white space around the product to keep it centered and prominent.
+* **Bulk Processing:** Resize and fix your entire existing catalog.
+* **Performance Ready:** Includes features to compress thumbnails and generate only necessary sizes, boosting site loading speed.
 
-- Imported products with inconsistent image sizes
-- Dropshipping stores with inconsistent supplier images
+### Perfect for:
+
+- WooCommerce stores with mixed image sizes  
+- Dropshipping or supplier-imported images
 - Large catalogs (10,000+ products) needing automation
-- Multivendor marketplaces where sellers upload images in different sizes
+- Multivendor marketplaces where sellers upload images in different sizes (Dokan, WCFM, etc.)
 - Stores migrating themes and needing standard-size images
 
 ### 🛠️ Free Features
 
-- ✅ Resize up to 150 product images automatically.
+- ✅ Automatically resize and process new product images on upload
+- ✅ Bulk resize up to 150 existing product images.
 - ✅ Remove unwanted white space to keep products centered and clean.
-- ✅ Add background color to match your brand
-- ✅ Compress thumbnails to boost site loading speed.
-- ✅ Generate only necessary thumbnails and remove unused ones.
-- ✅ Select specific images to resize for more control.
+- ✅ Add background color to match your brand  
+- ✅ Compress thumbnails to boost site loading speed  
+- ✅ Generate only necessary thumbnails and remove unused ones to save disk space.
+- ✅ Select specific images to resize for more control
 
 ### 🔥 Pro Features
 
-- **♾ No limits** – resize unlimited product images.
--  **✈️ PNG to JPG auto conversion** – reduce size, keep quality.
-- **🚀 WebP image support** – load faster, retain transparency
-- **🔒Watermark protection** – keep your images safe and branded
-- **🛟 Priority support** - get fast help via chat or email
+- **♾ No limits** – Resize and optimize unlimited product images.
+-  **✈️ PNG to JPG auto conversion** – Reduce size, keep quality.
+- **🚀 WebP image support** – Serve next-gen WebP images for faster loading and better retention of image transparency.
+- **🔒Watermark protection** – Automatically add watermarks to your resized images.
+- **🛟 Priority support** - Get fast, dedicated support via chat or email.
 
-[Upgrade to Smart Image Resize PRO!](https://sirplugin.com?utm_source=wp&utm_medium=link&utm_campaign=lite_version)
+[Check out Smart Image Resize PRO!](https://sirplugin.com?utm_source=wp&utm_medium=link&utm_campaign=lite_version)
 
+
+= Here's What Our Users Are Saying =
+
+★★★★★
+> "I am so impressed with this plugin. I never bother writing plugin reviews but this plugin blew my mind. Definitely upgrade." - [@buttonmode](https://wordpress.org/support/topic/best-plugin-that-solved-all-my-image-issues/)
+
+★★★★★
+> "I downloaded the free version and after 3 minutes I bought the PRO version. The plugin is EXCELLENT! For a year I didn't know what to do with WooCommerce photos, because we have 30,000 imported products with different photos." - [@prokurent](https://wordpress.org/support/topic/excellent-8052/)
+
+★★★★★
+> "I recommended this to a dev friend the day after I used it, he used it as well. (We both ended up getting the Pro version to leave it on, customers don't care to crop their images on their own tbh)." - [@jpontinen](https://wordpress.org/support/topic/did-its-job-and-saved-a-ton-of-tedious-work/)
+
+★★★★★
+> "[••]The time saving benefits are enormous and the plugin support is A+. They have a chat that helps you solve any issues immediately." - [@chickwithbob](https://wordpress.org/support/topic/brilliant-lifesaver-with-incredible-support/)
 
 ### Usage
 
-After installation, Smart Image Resize will **automatically resize new images** on upload.
+Smart Image Resize automatically resizes new product images on upload. To resize already uploaded images, follow these steps:
 
-To resize existing images, follow these steps:
+1. In your WordPress dashboard, go to **WooCommerce > Smart Image Resize > Bulk Regenerate Images**.
+2. Click "Install Regenerate Thumbnails" button.
+3. Go to **Tools > Regenerate Thumbnails**.
+4. Click "Regenerate Thumbnails For All Attachments" button.
 
-1. Install **[Regenerate Thumbnails](https://wordpress.org/plugins/regenerate-thumbnails/)** plugin.
-2. Go to **Tools > Regenerate Thumbnails**.
-4. Click the button **Regenerate Thumbnails For All Attachments**.
+Feel free to adjust the settings by going to **WooCommerce > Smart Image Resize**
 
-> You can adjust the settings by going to **WooCommerce > Smart Image Resize**
-
-For more details, [visit the documentation](https://sirplugin.com/guide.html?utm_source=wp&utm_medium=link&utm_campaign=lite_version).
+For more details, [see our documentation](https://sirplugin.com/guide.html?utm_source=wp&utm_medium=link&utm_campaign=lite_version).
 
 ## Explore Our Other plugins:
 [HurryTimer](https://wordpress.org/plugins/hurrytimer/) – A powerful countdown timer to create urgency and drive sales
-[ReThumbify](http://rethumbify.com/) – Regenerate thumbnails with pause/resume, cleanup, and selective regeneration.
+[ReThumbify](http://rethumbify.com/) – A new tool to regenerate thumbnails in the background, with pause/resume functionality, old thumbnails cleanup, and selective regeneration.
 
 == Installation ==
 
@@ -91,7 +109,7 @@ To resize existing images, follow these steps:
 
 1. Install [Regenerate Thumbnails plugin](https://wordpress.org/plugins/regenerate-thumbnails).
 2. Navigate to **Tools > Regenerate Thumbnails**.
-4. Click on the, click on **Regenerate Thumbnails For All N Attachments** button.
+3. Click on the **Regenerate Thumbnails For All Attachments** button.
 
 **NOTE** If old images are still appearing, be sure to clear your cache.
 
@@ -150,6 +168,11 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.13.0 = 
+
+* Enhanced the "Bulk Regenerate Images" page for better user experience.
+* Various improvements and bugfixes.
 
 = 1.12.1 = 
 
