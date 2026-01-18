@@ -2,11 +2,11 @@
 Contributors: nlemsieh
 Tags: woocommerce, image resize, product images, uniform images, square images, image optimization, dokan, wcfm
 Requires at least: 4.0
-Tested up to: 6.8
+Tested up to: 6.9
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.13.0
+Stable tag: 1.13.1
 
 FIX Uneven WooCommerce image sizes! Smartly resize and make all product photos uniform, square, and consistent while preserving the full image.
 
@@ -168,6 +168,10 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.13.1 =
+
+* Declared compatibility with WooCommerce 10.3
 
 = 1.13.0 = 
 
