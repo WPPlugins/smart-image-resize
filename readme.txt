@@ -1,14 +1,14 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
-Tags: woocommerce, image resize, product images, uniform images, square images, image optimization, dokan, wcfm
+Tags: woocommerce, product images, same size, different sizes, thumbnails, uniform product images, consistent images, regenerate thumbnails, smart image resize, fix image size
 Requires at least: 4.0
 Tested up to: 6.9
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.13.1
+Stable tag: 1.15.0
 
-FIX Uneven WooCommerce image sizes! Smartly resize and make all product photos uniform, square, and consistent while preserving the full image.
+Automatically make WooCommerce product images the same size. Perfect for messy grids, works with existing photos, no cropping.
 
 == Description ==
 
@@ -168,6 +168,11 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.15.0 =
+
+* Added support for product brands
+* Various improvements and bugfixes. 
 
 = 1.13.1 =
 
