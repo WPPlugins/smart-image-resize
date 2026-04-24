@@ -1,57 +1,55 @@
 === Smart Image Resize - Make WooCommerce Images the Same Size ===
 Contributors: nlemsieh
-Tags: woocommerce, product images, same size, different sizes, thumbnails, uniform product images, consistent images, regenerate thumbnails, smart image resize, fix image size
+Tags: image resize,uniform images,same size,woocommerce image resize,product image resize
 Requires at least: 4.0
 Tested up to: 6.9
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 1.15.0
+Stable tag: 1.15.1
 
-Automatically make WooCommerce product images the same size. Perfect for messy grids, works with existing photos, no cropping.
+Make WooCommerce product images the same size and uniform without cropping. No more manual image editing and photo resizing.
 
 == Description ==
 
-[Smart Image Resize](https://sirplugin.com/) is the ultimate solution for **consistent and uniform product images** in your store.
-
-Stop losing sales because of an uneven, unprofessional-looking product grid. This plugin automatically resizes and adjusts product photos to ensure every image is the **same size, same aspect ratio, and perfectly centered**—all without losing parts of your product to bad cropping.
-
-It's the **#1** tool for **product photo consistency** and is essential for stores with large catalogs or mixed-size image sources.
+[Smart Image Resize](https://sirplugin.com/) makes your store look professional with product images that are all uniform and the same size without cropping.
+ 
+It's the **#1** tool for **WooCommerce product image uniformity** and is essential for stores with large catalogs or mixed-size image sources.
 
 ### Key Benefits
 
-* **Uniform Sizing:** Automatically makes all product images the same size and aspect ratio, eliminating messy product grids.
-* **No More Cropping Headaches:** Preserves the entire product within the image frame, preventing important parts of your product from being cut off.
-* **Whitespace Trimming:** Removes unwanted white space around the product to keep it centered and prominent.
+* **Uniform Sizing:** Automatically makes all WooCommerce product images the same size and aspect ratio, eliminating messy, inconsistent product grids.
+* **No More Cropping Headaches:** Preserves the entire product within the image frame by adding a neutral background — no important parts of your product ever get cut off.
+* **Whitespace Trimming:** Trims unwanted white space around the product to keep it centered and prominent before resizing.
 * **Bulk Processing:** Resize and fix your entire existing catalog.
-* **Performance Ready:** Includes features to compress thumbnails and generate only necessary sizes, boosting site loading speed.
+* **Performance Ready:** Compress thumbnails and generate only necessary image sizes to boost your store's loading speed.
 
 ### Perfect for:
 
-- WooCommerce stores with mixed image sizes  
-- Dropshipping or supplier-imported images
-- Large catalogs (10,000+ products) needing automation
-- Multivendor marketplaces where sellers upload images in different sizes (Dokan, WCFM, etc.)
-- Stores migrating themes and needing standard-size images
-
+* WooCommerce stores with mixed product image sizes
+* Dropshipping or supplier-imported product images
+* Large catalogs (10,000+ products) needing automated image processing
+* Multivendor marketplaces where sellers upload images in different sizes (Dokan, WCFM, etc.)
+* Stores migrating themes and needing standard-size WooCommerce images
+ 
 ### 🛠️ Free Features
 
-- ✅ Automatically resize and process new product images on upload
-- ✅ Bulk resize up to 150 existing product images.
-- ✅ Remove unwanted white space to keep products centered and clean.
-- ✅ Add background color to match your brand  
-- ✅ Compress thumbnails to boost site loading speed  
-- ✅ Generate only necessary thumbnails and remove unused ones to save disk space.
-- ✅ Select specific images to resize for more control
-
+* ✅ Automatically resize and process new WooCommerce product images on upload
+* ✅ Bulk resize up to 150 existing product images
+* ✅ Trim unwanted whitespace to keep products centered and clean
+* ✅ Add a custom background color to match your brand
+* ✅ Compress thumbnails to boost site loading speed
+* ✅ Generate only necessary thumbnails and remove unused ones to save disk space
+* ✅ Select specific images to resize for more control
+ 
 ### 🔥 Pro Features
 
-- **♾ No limits** – Resize and optimize unlimited product images.
--  **✈️ PNG to JPG auto conversion** – Reduce size, keep quality.
-- **🚀 WebP image support** – Serve next-gen WebP images for faster loading and better retention of image transparency.
-- **🔒Watermark protection** – Automatically add watermarks to your resized images.
-- **🛟 Priority support** - Get fast, dedicated support via chat or email.
-
+* **♾ No limits** – Resize and optimize unlimited WooCommerce product images
+* **✈️ PNG to JPG auto conversion** – Reduce file size, keep quality
+* **🚀 WebP image support** – Serve next-gen WebP images for faster loading and better transparency support
+* **🔒 Watermark protection** – Automatically add watermarks to your resized images
+* **🛟 Priority support** – Get fast, dedicated support via chat or email
+ 
 [Check out Smart Image Resize PRO!](https://sirplugin.com?utm_source=wp&utm_medium=link&utm_campaign=lite_version)
 
 
@@ -168,6 +166,11 @@ If you are a pro user, [contact the support](https://sirplugin.com/contact.html)
 4. Add custom background color of the new area.
 
 == Changelog ==
+
+= 1.15.1 =
+
+* Various improvements and bugfixes. 
+* Declared compatibility with WooCommerce v10.6 
 
 = 1.15.0 =
 
