@@ -1,71 +1,74 @@
-=== Smart Image Resize for WooCommerce ===
+=== Make WooCommerce Images the Same Size - Smart Image Resize ===
 Contributors: nlemsieh
-Tags: woocommerce images, product image resize, uniform images, same size images, image optimization
+Tags: woocommerce, product images, thumbnail, image crop, dropshipping
 Requires at least: 4.0
-Tested up to: 7.0
+Tested up to: 7.1
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 7.0
-Stable tag: 1.17.0
+Stable tag: 1.18.0
 
 Make all WooCommerce product images the same size without cropping. Automatic, no configuration required.
 
 == Description ==
 
-**[Smart Image Resize](https://sirplugin.com/)** fixes inconsistent product image sizes across your WooCommerce store. Instead of cropping and cutting off parts of your product, it resizes images to uniform dimensions and fills the remaining space with a clean background.
+Your product images are all different sizes. Your shop looks messy. You've been manually editing photos in Photoshop or Canva, or just living with the ugly grid.
 
-The result: a professional, grid-aligned product catalog — without any manual image editing.
+**[Smart Image Resize](https://sirplugin.com/)** fixes this in one click. It makes every product image the same size — without cutting off any part of your product.
 
-### The Problem
+No Photoshop. No manual work. No cropping.
 
-WooCommerce stores with products from different suppliers, dropshipping feeds, or multiple vendors end up with a messy grid of mismatched image sizes. Some are tall, some are wide, some are tiny. It looks unprofessional and hurts conversions.
+### How it works (30 seconds to set up)
 
-### The Solution
+1. Install and activate — it starts working immediately
+2. Upload a product image — it's automatically resized to match your store's dimensions
+3. Extra space? Filled with a clean background color (white by default)
 
-Smart Image Resize automatically processes every product image you upload:
+That's it. Every image comes out the same size, perfectly centered, nothing cut off.
 
-1. Trims excess whitespace around the product
-2. Resizes it to fit your store's image dimensions
-3. Adds a neutral background to fill remaining space (no cropping)
+### Who is this for?
 
-Your entire catalog looks uniform with zero manual work.
+* **Dropshippers** — your suppliers send you images in 50 different sizes. This makes them all uniform automatically.
+* **Multi-vendor stores** — vendors upload whatever they want. The plugin fixes it behind the scenes.
+* **Agencies** — install it on client stores so they can't mess up their product grid no matter what they upload.
+* **Any WooCommerce store** — if your product grid looks uneven, this is the fix.
 
-### Free Features
+### Already have hundreds or thousands of images uploaded?
 
-* Automatically resize new product images on upload
-* Bulk resize up to 150 existing product images
-* Trim whitespace to keep products centered
-* Disable upscaling for small images
+No problem. The built-in bulk tool processes your existing catalog. Hit one button and it fixes everything you've already uploaded.
 
-### Pro Features
+### What you get (Free)
 
-* **Unlimited images** — no processing cap
-* **PNG → JPG conversion** — dramatically smaller file sizes
-* **WebP generation** — next-gen format for faster loading
-* **Watermarking** — protect your product photos with your logo
-* **Priority support** — fast help via chat or email
+* Process up to 150 images
+* Automatic resizing on upload
+* Bulk resize existing images
+* Whitespace trimming (removes empty space around products)
+* Protection against stretching small images
+* Works immediately — no configuration needed
 
-[Upgrade to Pro →](https://sirplugin.com?utm_source=wp&utm_medium=link&utm_campaign=readme)
+### What you get with Pro
 
-### Works With
+* **Unlimited images** — no processing cap, no matter how big your catalog
+* **Smaller file sizes** — converts PNG to JPG and generates WebP automatically
+* **Watermarking** — add your logo to protect your photos
+* **Priority support** — get help fast via chat or email
 
-* WooCommerce 3.0+
-* Dokan, WCFM, and other multivendor plugins
-* WooCommerce HPOS (High-Performance Order Storage)
-* WP CLI (`wp media regenerate`)
-* Jetpack, WP Smush, and other image optimization plugins
-* All major themes (Flatsome, Avada, Astra, Phlox, etc.)
+[See Pro features →](https://sirplugin.com?utm_source=wp&utm_medium=link&utm_campaign=readme)
 
-### What Users Say
+### Works with any WooCommerce setup
 
-★★★★★
-> "I downloaded the free version and after 3 minutes I bought the PRO version. The plugin is EXCELLENT! We have 30,000 imported products with different photos." — [@prokurent](https://wordpress.org/support/topic/excellent-8052/)
+Compatible with popular themes like Flatsome, Avada, Astra, OceanWP, and more. Works alongside multivendor plugins (Dokan, WCFM, WC Vendors), image optimization plugins (Smush, ShortPixel, Imagify, EWWW), and page builders. If it runs WooCommerce, it works.
 
-★★★★★
-> "I recommended this to a dev friend the day after I used it. Customers don't care to crop their images on their own." — [@jpontinen](https://wordpress.org/support/topic/did-its-job-and-saved-a-ton-of-tedious-work/)
+### Real reviews from store owners
 
 ★★★★★
-> "The time saving benefits are enormous and the plugin support is A+." — [@chickwithbob](https://wordpress.org/support/topic/brilliant-lifesaver-with-incredible-support/)
+> "After 3 minutes I bought the PRO version. We have 30,000 imported products with different photos." — [@prokurent](https://wordpress.org/support/topic/excellent-8052/)
+
+★★★★★
+> "Customers don't care to crop their images on their own. This saved a ton of tedious work." — [@jpontinen](https://wordpress.org/support/topic/did-its-job-and-saved-a-ton-of-tedious-work/)
+
+★★★★★
+> "The time saving benefits are enormous and support is A+." — [@chickwithbob](https://wordpress.org/support/topic/brilliant-lifesaver-with-incredible-support/)
 
 == Installation ==
 
@@ -73,70 +76,91 @@ Your entire catalog looks uniform with zero manual work.
 2. Activate the plugin through the Plugins menu
 3. Go to **WooCommerce > Smart Image Resize** — it works immediately with smart defaults
 
-**Requirement:** PHP `fileinfo` extension must be enabled (most hosts have this on by default).
-
 == Frequently Asked Questions ==
 
-= Does the plugin work without any configuration? =
+= Do I need to configure anything? =
 
-Yes. It works immediately after activation. New product images are automatically resized on upload. You can customize settings at **WooCommerce > Smart Image Resize > Settings** if needed.
+No. Install it, activate it, done. It starts working on your next image upload. If you want to tweak settings later, they're at WooCommerce > Smart Image Resize > Settings.
 
-= Will it crop my images? =
+= Will it cut off parts of my product photos? =
 
-No. The plugin never crops. It resizes the image to fit the target dimensions and adds a background color to fill any remaining space. Your entire product stays visible.
+Never. This plugin does NOT crop. It fits your image inside the target size and fills any leftover space with a background color (white by default). Your whole product stays visible.
 
-= How do I resize images I already uploaded? =
+= I already have hundreds of product images. Can it fix those too? =
 
-Go to **WooCommerce > Smart Image Resize > Bulk Resize** and click **Start Processing**. It will process your existing catalog automatically.
+Yes. Go to WooCommerce > Smart Image Resize > Bulk Resize, click Start, and it processes everything you've already uploaded. No need to re-upload anything.
 
-= My images look blurry after resizing. =
+= My images look blurry. What's wrong? =
 
-Two common causes:
+This usually means one of two things:
 
-1. **Compression too high** — Lower the compression level in Settings > Optimization.
-2. **Source image too small** — Enable "Disable Upscaling" in Settings > Advanced to prevent stretching small images.
+1. **Your original image is too small** — the plugin had to stretch it. Fix: turn on "Disable Upscaling" in Settings > Advanced. Small images will keep their original size instead of being stretched.
+2. **Compression is too aggressive** — Fix: go to Settings > Optimization and lower the compression level.
 
-After changing settings, run the bulk resize tool again.
+After fixing either of these, run the bulk resize tool again to reprocess.
 
-= Images still look wrong after processing. =
+= I ran the plugin but my images still look the same on my site. =
 
-Two things to try:
+You're seeing cached (old) versions. You need to clear:
 
-1. **Clear your caches** — browser cache, caching plugin, and CDN. Old thumbnails are cached and need to be purged.
-2. **Enable "Resize Original Image"** — Some themes display the full-size original image instead of thumbnails. Go to Settings > Advanced settings and turn on "Resize Original Image" so the original gets the same uniform treatment. Then run the bulk resize tool again.
+1. Your browser cache (Ctrl+Shift+R or Cmd+Shift+R)
+2. Any caching plugin you use (WP Rocket, LiteSpeed, W3 Total Cache, etc.)
+3. Your CDN cache if you use one (Cloudflare, etc.)
 
-= The bulk tool stopped midway. What happened? =
+Once caches are cleared, you'll see the updated images.
 
-Your server ran out of memory processing a large image. Refresh and click Start again — it resumes where it left off. If it keeps happening, ask your host to increase the PHP memory limit.
+= Some images look fixed but others don't. Why? =
 
-= Can I undo changes? =
+Your theme might be showing the full-size original image instead of the resized version. Fix: go to Settings > Advanced and turn on "Resize Original Image." Then run the bulk tool again.
 
-Yes. Go to the **Help** tab and use the bulk-restore tool to revert your images back to their originals.
+= The bulk tool stopped or froze. Is something broken? =
 
-= Does it affect non-product images? =
+No. Your server ran out of memory on a large image. Just refresh the page and click Start again — it picks up where it left off. If it keeps happening, ask your hosting provider to increase PHP memory (512MB minimum recommended).
 
-No. Only product images are processed by default. You can enable category and brand images in settings.
+= Can I undo everything and go back to my original images? =
 
-= Can I use it for non-WooCommerce images? =
+Yes. Go to the Help tab and use the bulk-restore tool. It reverts all images to their original state. Nothing is permanently destroyed.
 
-Yes. [See our documentation](https://docs.sirplugin.com/faqs/general-questions#can-i-use-the-plugin-to-resize-non-product-images-and-how) for how to enable this.
+= Does it touch my blog images, logos, or banners? =
 
-= Is it compatible with multivendor plugins? =
+No. It only processes WooCommerce product images. Your other images are left alone. (You can optionally enable it for category images in settings.)
 
-Yes. Works with Dokan, WCFM, and other multivendor setups. Vendor-uploaded images are processed automatically.
+= I use Dokan / WCFM / another multivendor plugin. Will it work? =
 
-= How do I get support? =
+Yes. Images uploaded by vendors are processed the same way. No extra setup needed.
 
-* **Free:** [WordPress.org support forum](https://wordpress.org/support/plugin/smart-image-resize/)
-* **Pro:** [Priority support](https://sirplugin.com/support)
+= Can I use it outside WooCommerce? =
+
+Yes. [See our documentation](https://docs.sirplugin.com/faqs/general-questions#can-i-use-the-plugin-to-resize-non-product-images-and-how) for instructions.
+
+= Where do I get help if something isn't working? =
+
+* **Free users:** [WordPress.org support forum](https://wordpress.org/support/plugin/smart-image-resize/) — we respond to every thread.
+* **Pro users:** [Priority support](https://sirplugin.com/support) — faster response via chat or email.
+
+= What happens if I deactivate or uninstall the plugin? =
+
+Your resized images stay resized — they're real files on your server, not temporary. In most cases everything continues to look fine. However, some themes load images in a special way that requires the plugin to be active. If images look off after deactivating, just reactivate and they'll be fine again. The plugin is lightweight and uses zero resources when no images are being uploaded.
 
 == Screenshots ==
 
-1. Before and after — uniform product images without cropping.
-2. Settings page — simple, clean interface.
-3. Bulk resize tool — process your entire catalog.
+1. Before and after — messy product grid vs. clean, uniform images
+2. Settings page — simple, no learning curve
+3. Bulk resize — process your entire catalog in one click
+4. Processing — sit back while it handles everything
+5. Whitespace trimming — removes empty space around your product automatically
 
 == Changelog ==
+
+= 1.18.0 =
+
+* Declared compatibility with WP v7.1
+* Improved image manipulation performance.
+* Various bugfixes and improvements.
+
+= 1.17.1 =
+
+* Security hardening.
 
 = 1.17.0 =
 
@@ -235,6 +259,9 @@ Yes. Works with Dokan, WCFM, and other multivendor setups. Vendor-uploaded image
 * Performance improvements with Imagick.
 
 == Upgrade Notice ==
+
+= 1.17.1 =
+Security hardening.
 
 = 1.17.0 =
 New: Process original images, bulk-restore, and refreshed admin UI.
